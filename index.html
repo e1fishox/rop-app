@@ -25,7 +25,7 @@ input{width:100%;padding:10px;border-radius:10px;border:1px solid var(--ln);back
 <header><h1>РОП · Жеті Жарғы</h1><div class="sub" id="upd">Загрузка…</div></header>
 <div class="seg" id="city"><button class="on" data-c="all">Все</button><button data-c="alm">Алматы</button><button data-c="shy">Шымкент</button></div>
 <section id="today" class="on"></section>
-<section id="calls"></section><section id="ads"></section><section id="bx"></section><section id="bot"></section><section id="lr"></section>
+<section id="calls"></section><section id="bx"></section><section id="bot"></section><section id="lr"></section>
 <button class="btn" id="rf">Обновить</button>
 <nav id="nav"></nav>
 <script>
@@ -33,10 +33,10 @@ var API="https://script.google.com/macros/s/AKfycbzQkDuZFsfc-0crpKIJOAO-P-xEaJ2A
 try{var m=location.hash.match(/k=([A-Za-z0-9_-]+)/);if(m){localStorage.setItem("ropkey",m[1]);history.replaceState(null,"",location.pathname)}KEY=localStorage.getItem("ropkey")||""}catch(e){}
 function $(s){return document.querySelector(s)}
 function f(n){return Math.round(n).toLocaleString("ru-RU")}
-var tabs=[["today","📊","Сегодня"],["calls","📞","Звонки"],["ads","🎯","Таргет"],["bx","🗂","Bitrix"],["bot","🤖","Бот"],["lr","📅","Лидорубы"]];
+var tabs=[["today","📊","Сегодня"],["calls","📞","Звонки"],["bx","🗂","Bitrix"],["bot","🤖","Бот"],["lr","📅","Лидорубы"]];
 $("#nav").innerHTML=tabs.map(function(t){return '<button data-t="'+t[0]+'"><span>'+t[1]+'</span>'+t[2]+'</button>'}).join("");
 var soon='<div class="card"><h2>Не подключено</h2><div class="mu">Этот раздел подключим следующим шагом.</div></div>';
-["calls","ads","bx"].forEach(function(id){$("#"+id).innerHTML=soon});
+["calls","bx"].forEach(function(id){$("#"+id).innerHTML=soon});
 function render(){
  if(!DATA)return;
  var ms=[];
@@ -47,7 +47,7 @@ function render(){
  ms.sort(function(a,b){return b.paid-a.paid});
  h+=ms.map(function(m){return '<div class="row"><div><b>'+m.name+'</b><div class="sub">'+(m.city==="alm"?"Алматы":"Шымкент")+' · '+m.dog+' дог. на '+f(m.sum)+' ₸</div></div><div style="text-align:right">'+f(m.paid)+' ₸<div class="mu">ждём '+f(m.part+m.exp)+' ₸</div></div></div>'}).join("")||'<div class="mu">Нет данных</div>';
  $("#today").innerHTML=h+'</div>';
- renderLR();renderCalls();renderAds();renderBx();renderBot();
+ renderLR();renderCalls();renderBx();renderBot();
  $("#upd").textContent="Данные: "+DATA.updated;
 }
 
@@ -84,11 +84,6 @@ function renderCalls(){
  var ms=B.managers.filter(function(m){return city==="all"||m.city===city}).sort(function(a,b){return b.leads-a.leads});
  h+='<div class="card"><h2>Менеджеры сегодня</h2>'+(ms.map(function(m){return '<div class="row"><div><b>'+m.name+'</b><div class="sub">'+cn(m.city)+'</div></div><div style="text-align:right">'+m.leads+' лидов<div class="mu">прозвонено '+m.called+' · звонков '+m.calls+'</div></div></div>'}).join("")||'<div class="mu">Нет данных</div>')+'</div>';
  $("#calls").innerHTML=h;
-}
-function renderAds(){
- var B=DATA&&DATA.bitrix;if(!B||B.error){noBx("ads");return}
- var h='<div class="card"><h2>Лиды сегодня по кампаниям и креативам</h2>'+(B.campaigns.map(function(c){return '<div class="row"><div>'+c.k+'</div><div><b>'+c.n+'</b></div></div>'}).join("")||'<div class="mu">Нет</div>')+'</div><div class="card"><h2>Meta Ads</h2><div class="mu">Расход и цена лида/договора появятся после подключения токена Meta.</div></div>';
- $("#ads").innerHTML=h;
 }
 function renderBx(){
  var B=DATA&&DATA.bitrix;if(!B||B.error){noBx("bx");return}
