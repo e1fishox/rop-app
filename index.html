@@ -36,7 +36,7 @@ function f(n){return Math.round(n).toLocaleString("ru-RU")}
 var tabs=[["today","📊","Сегодня"],["calls","📞","Звонки"],["ads","🎯","Таргет"],["bx","🗂","Bitrix"],["bot","🤖","Бот"],["lr","📅","Лидорубы"]];
 $("#nav").innerHTML=tabs.map(function(t){return '<button data-t="'+t[0]+'"><span>'+t[1]+'</span>'+t[2]+'</button>'}).join("");
 var soon='<div class="card"><h2>Не подключено</h2><div class="mu">Этот раздел подключим следующим шагом.</div></div>';
-["calls","ads","bx","bot","lr"].forEach(function(id){$("#"+id).innerHTML=soon});
+["calls","ads","bx","bot"].forEach(function(id){$("#"+id).innerHTML=soon});
 function render(){
  if(!DATA)return;
  var ms=[];
@@ -47,7 +47,25 @@ function render(){
  ms.sort(function(a,b){return b.paid-a.paid});
  h+=ms.map(function(m){return '<div class="row"><div><b>'+m.name+'</b><div class="sub">'+(m.city==="alm"?"Алматы":"Шымкент")+' · '+m.dog+' дог. на '+f(m.sum)+' ₸</div></div><div style="text-align:right">'+f(m.paid)+' ₸<div class="mu">ждём '+f(m.part+m.exp)+' ₸</div></div></div>'}).join("")||'<div class="mu">Нет данных</div>';
  $("#today").innerHTML=h+'</div>';
+ renderLR();
  $("#upd").textContent="Данные: "+DATA.updated;
+}
+
+function renderLR(){
+ var L=DATA&&DATA.lidorub;
+ if(!L){$("#lr").innerHTML=soon;return}
+ if(L.error){$("#lr").innerHTML='<div class="card"><h2>Лидорубы</h2><div class="mu">Ошибка: '+L.error+'</div></div>';return}
+ var h="",any=false;
+ ["alm","shy"].forEach(function(c){
+  if(city!=="all"&&city!==c)return;
+  (L[c]||[]).forEach(function(d){
+   any=true;
+   h+='<div class="card"><h2>'+(c==="alm"?"Алматы":"Шымкент")+' · '+d.label+'</h2><div class="kpi"><b>'+d.booked+' / '+d.total+'</b><span>записано / слотов</span></div>';
+   h+=d.items.map(function(i){return '<div class="row"><div><b>'+i.t+'</b> '+(i.c||"—")+'<div class="sub">Лидоруб '+i.n+(i.a?" · приезд: "+i.a:"")+'</div></div><div>'+(i.p?'<a href="tel:'+i.p.replace(/[^+0-9]/g,"")+'">'+i.p+'</a>':"")+'</div></div>'}).join("");
+   h+='</div>';
+  });
+ });
+ $("#lr").innerHTML=any?h:'<div class="card"><h2>Лидорубы</h2><div class="mu">Нет данных на ближайшие 7 дней</div></div>';
 }
 function askKey(msg){
  $("#today").innerHTML='<div class="card"><h2>Ключ доступа</h2><div class="mu">'+msg+'</div><input id="k" placeholder="Ключ"><button class="btn" style="width:100%;margin:0" id="ks">Сохранить</button></div>';
@@ -70,4 +88,6 @@ $("#city").onclick=function(e){var b=e.target.closest("button");if(!b)return;cit
 $("#rf").onclick=load;
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js")}
 go("today");load();
+setInterval(function(){if(!document.hidden)load()},120000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)load()});
 </script></body></html>
