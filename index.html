@@ -87,8 +87,8 @@ function lrToday(){var L=DATA.lidorub,n=0,t=0;if(!L||L.error)return null;["alm",
 function renderToday(){
  var h="",B=DATA.bitrix,ok=B&&!B.error,al=[];
  if(ok){
-  var late=B.noCall.filter(function(i){return inC(i.city)&&i.age>=60});
-  if(late.length)al.push('<button class="alert" data-go="calls"><span class="dot"></span><div style="flex:1"><b>'+late.length+' '+pl(late.length,'лид','лида','лидов')+' без звонка больше часа</b><div class="sub">'+["alm","shy"].filter(inC).map(function(c){return cn(c)+" "+late.filter(function(i){return i.city===c}).length}).join(" · ")+'</div></div><span class="chev">›</span></button>');
+  var LT=B.late||{alm:0,shy:0};if(!B.late)B.noCall.forEach(function(i){if(i.age>=60)LT[i.city]++});var nl=(inC("alm")?LT.alm:0)+(inC("shy")?LT.shy:0);
+  if(nl)al.push('<button class="alert" data-go="calls"><span class="dot"></span><div style="flex:1"><b>'+nl+' '+pl(nl,'лид','лида','лидов')+' без звонка больше часа</b><div class="sub">'+["alm","shy"].filter(inC).map(function(c){return cn(c)+" "+LT[c]}).join(" · ")+'</div></div><span class="chev">›</span></button>');
   var nz=(inC("alm")?B.nedozvon.alm:0)+(inC("shy")?B.nedozvon.shy:0);
   if(nz)al.push('<button class="alert" data-go="calls"><span class="dot"></span><div style="flex:1"><b>В «Недозвоне» '+f(nz)+'</b><div class="sub">Сейчас в стадии, все даты</div></div><span class="chev">›</span></button>');
  }else al.push('<div class="alert"><span class="dot"></span><div>'+bxErr()+'</div></div>');
