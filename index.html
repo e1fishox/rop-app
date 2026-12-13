@@ -1,116 +1,167 @@
 <!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>РОП</title>
+<title>Rhelper</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="РОП"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#1d4ed8">
+<meta name="apple-mobile-web-app-title" content="Rhelper"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F3F5F9" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0B1220" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
-:root{--bg:#f4f5f7;--card:#fff;--tx:#14181f;--mu:#6b7280;--ln:#e5e7eb;--ac:#1d4ed8}
-@media(prefers-color-scheme:dark){:root{--bg:#0e1116;--card:#171b22;--tx:#e8eaee;--mu:#98a1b0;--ln:#262c36;--ac:#6ea0ff}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,sans-serif;padding:env(safe-area-inset-top) 0 calc(70px + env(safe-area-inset-bottom))}
-header{padding:14px 16px 6px}h1{font-size:20px;margin:0}.sub{color:var(--mu);font-size:13px}
-section{display:none;padding:0 12px}section.on{display:block}
-.card{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:14px;margin:10px 0}
-.card h2{font-size:13px;color:var(--mu);font-weight:600;margin:0 0 10px;text-transform:uppercase;letter-spacing:.04em}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kpi b{display:block;font-size:22px}.kpi span{color:var(--mu);font-size:12px}
-.row{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid var(--ln)}.row:first-of-type{border-top:0}.mu{color:var(--mu)}
+/* 60/30/10: --bg 60% · --card/--tx 30% · --ac 10% */
+:root{--bg:#F3F5F9;--card:#FFFFFF;--tx:#0F1B2D;--mu:#5B6676;--ln:#E3E7EE;--ac:#1E3A8A;--acTx:#FFFFFF;--acSoft:#E6ECF8;--warn:#C2410C;--warnSoft:#FDF0E8;--ok:#15803D}
+@media(prefers-color-scheme:dark){:root{--bg:#0B1220;--card:#141C2B;--tx:#E8EDF5;--mu:#9AA7BA;--ln:#243044;--ac:#7AA2F7;--acTx:#0B1220;--acSoft:#1C2A44;--warn:#FB923C;--warnSoft:#2A1D14;--ok:#4ADE80}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 Inter,system-ui,-apple-system,sans-serif;padding:env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+.num{font-variant-numeric:tabular-nums}
+header{display:flex;align-items:center;gap:10px;padding:14px 16px 6px}
+header .t{flex:1;min-width:0}header h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.01em}
+.sub{color:var(--mu);font-size:12.5px}
+.ib{width:44px;height:44px;border-radius:12px;border:1px solid var(--ln);background:var(--card);display:flex;align-items:center;justify-content:center;color:var(--tx)}
+.ib.spin svg{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.bar{display:flex;gap:6px;padding:6px 16px 0;overflow-x:auto}
+.chip{padding:7px 13px;border-radius:999px;border:1px solid var(--ln);background:transparent;font-size:13.5px;font-weight:500;white-space:nowrap;min-height:36px}
+.chip.on{background:var(--ac);border-color:var(--ac);color:var(--acTx)}
+.seg{display:flex;gap:4px;margin:8px 16px 0;padding:4px;border-radius:12px;background:var(--card);border:1px solid var(--ln)}
+.seg button{flex:1;border:0;background:none;padding:8px 0;border-radius:9px;font-size:13px;font-weight:600;color:var(--mu);min-height:36px}
+.seg button.on{background:var(--acSoft);color:var(--ac)}
+main{padding:4px 16px 8px}section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px;margin:10px 0}
+.lab{font-size:12px;color:var(--mu);font-weight:600;letter-spacing:.05em;text-transform:uppercase;margin:0 0 10px;display:flex;justify-content:space-between;gap:8px}
+.lab span{text-transform:none;letter-spacing:0;font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
+.kpi b{display:block;font-size:22px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}.kpi span{color:var(--mu);font-size:12.5px}
+.big{font-size:28px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--ln)}.row:first-child{border-top:0;padding-top:2px}
+.r{text-align:right;flex:none}
+.alert{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--warnSoft);margin-top:8px;text-decoration:none;color:inherit;border:0;width:100%;text-align:left}
+.alert:first-of-type{margin-top:0}.dot{width:8px;height:8px;border-radius:4px;background:var(--warn);flex:none}
+.alert.okk{background:var(--acSoft)}.alert.okk .dot{background:var(--ok)}
+.prog{height:8px;border-radius:4px;background:var(--ln);overflow:hidden;margin:10px 0 6px}.prog i{display:block;height:100%;background:var(--ac);border-radius:4px}
+.hot{color:var(--warn);font-weight:600}
+a.deal{color:inherit;text-decoration:none;display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%}
+.chev{color:var(--mu);margin-left:6px}
+.fun{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+.fun div{background:var(--bg);border-radius:10px;padding:7px 8px}.fun b{display:block;font-size:16px;font-variant-numeric:tabular-nums}.fun span{font-size:11px;color:var(--mu)}
+.empty{color:var(--mu);font-size:14px}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;border:0;background:none;color:var(--mu);padding:8px 0;font-size:11px}nav button.on{color:var(--ac);font-weight:700}nav button span{display:block;font-size:20px}
-.seg{display:flex;gap:6px;margin:10px 12px}.seg button,.btn{padding:9px;border-radius:10px;border:1px solid var(--ln);background:var(--card);color:var(--tx);flex:1}.seg button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
-.btn{display:block;width:calc(100% - 24px);margin:0 12px;color:var(--ac)}
-input{width:100%;padding:10px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);margin:8px 0}
+nav button{flex:1;border:0;background:none;color:var(--mu);padding:8px 0 6px;font-size:11px;font-weight:500;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:52px}
+nav button.on{color:var(--ac);font-weight:700}
+input{width:100%;padding:12px;border-radius:12px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font:inherit;margin:8px 0}
+.btn{width:100%;padding:12px;border-radius:12px;border:0;background:var(--ac);color:var(--acTx);font-weight:600}
 </style></head><body>
-<header><h1>РОП · Жеті Жарғы</h1><div class="sub" id="upd">Загрузка…</div></header>
-<div class="seg" id="city"><button class="on" data-c="all">Все</button><button data-c="alm">Алматы</button><button data-c="shy">Шымкент</button></div>
-<section id="today" class="on"></section>
-<section id="calls"></section><section id="bx"></section><section id="bot"></section><section id="lr"></section>
-<button class="btn" id="rf">Обновить</button>
+<header>
+<svg width="38" height="38" viewBox="0 0 72 72" role="img" aria-label="Rhelper"><rect width="72" height="72" rx="16" fill="#1E3A8A"/><path d="M18 54V18h14a10 10 0 0 1 0 20H18" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 38l9 13 8-8 10-12M50 31h7v7" fill="none" stroke="#7DD3FC" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div class="t"><h1>Rhelper</h1><div class="sub" id="upd">Загрузка…</div></div>
+<button class="ib" id="rf" aria-label="Обновить"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
+</header>
+<div class="bar" id="city"><button class="chip on" data-c="all">Все</button><button class="chip" data-c="alm">Алматы</button><button class="chip" data-c="shy">Шымкент</button></div>
+<div class="seg" id="per"><button class="on" data-p="today">Сегодня</button><button data-p="yday">Вчера</button><button data-p="week">Неделя</button><button data-p="month">Месяц</button></div>
+<main><section id="today" class="on"></section><section id="calls"></section><section id="lr"></section><section id="mgr"></section></main>
 <nav id="nav"></nav>
 <script>
-var API="https://script.google.com/macros/s/AKfycbzQkDuZFsfc-0crpKIJOAO-P-xEaJ2AXjfUyHqFbs_uubmcNIa6qn5JpfC9m1wkIySf3g/exec",DATA=null,city="all",KEY="";
-try{var m=location.hash.match(/k=([A-Za-z0-9_-]+)/);if(m){localStorage.setItem("ropkey",m[1]);history.replaceState(null,"",location.pathname)}KEY=localStorage.getItem("ropkey")||""}catch(e){}
+var API="https://script.google.com/macros/s/AKfycbzQkDuZFsfc-0crpKIJOAO-P-xEaJ2AXjfUyHqFbs_uubmcNIa6qn5JpfC9m1wkIySf3g/exec";
+/* План прихода на месяц, ₸. null = не задан */
+var PLAN={alm:null,shy:null};
+var DATA=null,city="all",per="today",KEY="",busy=false;
+try{var mm=location.hash.match(/k=([A-Za-z0-9_-]+)/);if(mm){localStorage.setItem("ropkey",mm[1]);history.replaceState(null,"",location.pathname)}KEY=localStorage.getItem("ropkey")||""}catch(e){}
 function $(s){return document.querySelector(s)}
-function f(n){return Math.round(n).toLocaleString("ru-RU")}
-var tabs=[["today","📊","Сегодня"],["calls","📞","Звонки"],["bx","🗂","Bitrix"],["bot","🤖","Бот"],["lr","📅","Лидорубы"]];
-$("#nav").innerHTML=tabs.map(function(t){return '<button data-t="'+t[0]+'"><span>'+t[1]+'</span>'+t[2]+'</button>'}).join("");
-var soon='<div class="card"><h2>Не подключено</h2><div class="mu">Этот раздел подключим следующим шагом.</div></div>';
-["calls","bx"].forEach(function(id){$("#"+id).innerHTML=soon});
-function render(){
- if(!DATA)return;
- var ms=[];
- ["alm","shy"].forEach(function(c){if(city==="all"||city===c){(DATA.cities[c]||[]).forEach(function(m){ms.push(m)})}});
- var s={dog:0,sum:0,paid:0,part:0,exp:0};
- ms.forEach(function(m){s.dog+=m.dog;s.sum+=m.sum;s.paid+=m.paid;s.part+=m.part;s.exp+=m.exp});
- var h='<div class="card"><h2>'+DATA.month+'</h2><div class="grid"><div class="kpi"><b>'+f(s.paid)+' ₸</b><span>Оплачено</span></div><div class="kpi"><b>'+s.dog+'</b><span>Договоров в таблице</span></div><div class="kpi"><b>'+f(s.part)+' ₸</b><span>Частично (по графику)</span></div><div class="kpi"><b>'+f(s.exp)+' ₸</b><span>Ожидается / не оплачено</span></div></div></div><div class="card"><h2>Менеджеры</h2>';
- ms.sort(function(a,b){return b.paid-a.paid});
- h+=ms.map(function(m){return '<div class="row"><div><b>'+m.name+'</b><div class="sub">'+(m.city==="alm"?"Алматы":"Шымкент")+' · '+m.dog+' дог. на '+f(m.sum)+' ₸</div></div><div style="text-align:right">'+f(m.paid)+' ₸<div class="mu">ждём '+f(m.part+m.exp)+' ₸</div></div></div>'}).join("")||'<div class="mu">Нет данных</div>';
- $("#today").innerHTML=h+'</div>';
- renderLR();renderCalls();renderBx();renderBot();
- $("#upd").textContent="Данные: "+DATA.updated;
-}
-
-function renderLR(){
- var L=DATA&&DATA.lidorub;
- if(!L){$("#lr").innerHTML=soon;return}
- if(L.error){$("#lr").innerHTML='<div class="card"><h2>Лидорубы</h2><div class="mu">Ошибка: '+L.error+'</div></div>';return}
- var h="",any=false;
- ["alm","shy"].forEach(function(c){
-  if(city!=="all"&&city!==c)return;
-  (L[c]||[]).forEach(function(d){
-   any=true;
-   h+='<div class="card"><h2>'+(c==="alm"?"Алматы":"Шымкент")+' · '+d.label+'</h2><div class="kpi"><b>'+d.booked+' / '+d.total+'</b><span>записано / слотов</span></div>';
-   h+=d.items.map(function(i){return '<div class="row"><div><b>'+i.t+'</b> '+(i.c||"—")+'<div class="sub">Лидоруб '+i.n+(i.a?" · приезд: "+i.a:"")+'</div></div><div>'+(i.p?'<a href="tel:'+i.p.replace(/[^+0-9]/g,"")+'">'+i.p+'</a>':"")+'</div></div>'}).join("");
-   h+='</div>';
-  });
- });
- $("#lr").innerHTML=any?h:'<div class="card"><h2>Лидорубы</h2><div class="mu">Нет данных на ближайшие 7 дней</div></div>';
-}
-
-function fm(m){if(m===null||m===undefined)return "—";m=Math.round(m);if(m<60)return m+" мин";if(m<1440)return Math.floor(m/60)+" ч "+(m%60)+" мин";return Math.floor(m/1440)+" д "+Math.floor((m%1440)/60)+" ч"}
+function f(n){return Math.round(n||0).toLocaleString("ru-RU")}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function cn(c){return c==="alm"?"Алматы":"Шымкент"}
-function noBx(id){$("#"+id).innerHTML='<div class="card"><h2>Bitrix</h2><div class="mu">'+((DATA&&DATA.bitrix&&DATA.bitrix.error)?"Ошибка: "+DATA.bitrix.error:"Нет данных")+'</div></div>'}
+function inC(c){return city==="all"||city===c}
+function pl(n,a,b,c){var m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c}
+function pct(a,b){return b?Math.round(a*100/b)+"%":"—"}
+function fm(m){if(m==null)return "—";m=Math.round(m);if(m<60)return m+" мин";if(m<1440)return Math.floor(m/60)+" ч "+(m%60)+" мин";return Math.floor(m/1440)+" д "+Math.floor((m%1440)/60)+" ч"}
+var I={today:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',calls:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',lr:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',mgr:'<circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 3.1a4 4 0 0 1 0 7.8M21 21v-2a4 4 0 0 0-3-3.9"/>'};
+var tabs=[["today","Сегодня"],["calls","Звонки"],["lr","Лидорубы"],["mgr","Менеджеры"]];
+$("#nav").innerHTML=tabs.map(function(t){return '<button data-t="'+t[0]+'"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+I[t[0]]+'</svg>'+t[1]+'</button>'}).join("");
+function card(lab,inner,right){return '<div class="card"><div class="lab">'+lab+(right?'<span>'+right+'</span>':'')+'</div>'+inner+'</div>'}
+function bxErr(){var B=DATA&&DATA.bitrix;return !B?"Нет данных Bitrix":B.error?"Ошибка Bitrix: "+esc(B.error):""}
+function dealUrl(id){var p=DATA&&DATA.bitrix&&DATA.bitrix.portal;return p?p+"/crm/deal/details/"+encodeURIComponent(id)+"/":null}
+function mgrSum(){var s={dog:0,sum:0,paid:0,part:0,exp:0},ms=[];["alm","shy"].forEach(function(c){if(inC(c))(DATA.cities[c]||[]).forEach(function(m){ms.push(m);s.dog+=m.dog;s.sum+=m.sum;s.paid+=m.paid;s.part+=m.part;s.exp+=m.exp})});return {s:s,ms:ms}}
+function lrToday(){var L=DATA.lidorub,n=0,t=0;if(!L||L.error)return null;["alm","shy"].forEach(function(c){if(!inC(c))return;var d=(L[c]||[])[0];if(d){n+=d.booked;t+=d.total}});return {n:n,t:t}}
+
+function renderToday(){
+ var h="",B=DATA.bitrix,ok=B&&!B.error,al=[];
+ if(ok){
+  var late=B.noCall.filter(function(i){return inC(i.city)&&i.age>=60});
+  if(late.length)al.push('<button class="alert" data-go="calls"><span class="dot"></span><div style="flex:1"><b>'+late.length+' '+pl(late.length,'лид','лида','лидов')+' без звонка больше часа</b><div class="sub">'+["alm","shy"].filter(inC).map(function(c){return cn(c)+" "+late.filter(function(i){return i.city===c}).length}).join(" · ")+'</div></div><span class="chev">›</span></button>');
+  var nz=(inC("alm")?B.nedozvon.alm:0)+(inC("shy")?B.nedozvon.shy:0);
+  if(nz)al.push('<button class="alert" data-go="calls"><span class="dot"></span><div style="flex:1"><b>В «Недозвоне» '+f(nz)+'</b><div class="sub">Сейчас в стадии, все даты</div></div><span class="chev">›</span></button>');
+ }else al.push('<div class="alert"><span class="dot"></span><div>'+bxErr()+'</div></div>');
+ var lt=lrToday();
+ if(lt&&lt.t)al.push('<button class="alert okk" data-go="lr"><span class="dot"></span><div style="flex:1"><b>Лидорубы: записано '+lt.n+' из '+lt.t+'</b><div class="sub">Ближайший день</div></div><span class="chev">›</span></button>');
+ h+=card("Требует внимания",al.join("")||'<div class="empty">Всё спокойно</div>');
+ var M=mgrSum(),s=M.s,plan=(inC("alm")?PLAN.alm||0:0)+(inC("shy")?PLAN.shy||0:0);
+ var now=new Date(),day=now.getDate(),dim=new Date(now.getFullYear(),now.getMonth()+1,0).getDate(),fc=s.paid/day*dim;
+ var ph='<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><div class="big">'+f(s.paid)+' ₸</div><div class="sub">'+(plan?'из '+f(plan)+' ₸':'оплачено')+'</div></div>';
+ if(plan)ph+='<div class="prog"><i style="width:'+Math.min(100,s.paid*100/plan)+'%"></i></div><div class="sub">Выполнено '+pct(s.paid,plan)+' · прогноз на конец месяца <b class="num" style="color:var(--tx)">'+f(fc)+' ₸</b> ('+pct(fc,plan)+')</div>';
+ else ph+='<div class="sub" style="margin-top:6px">Прогноз на конец месяца: <b class="num" style="color:var(--tx)">'+f(fc)+' ₸</b>. План не задан.</div>';
+ h+=card(esc(DATA.month)+" · приход",ph);
+ h+=card("Договоры за месяц",'<div class="grid"><div class="kpi"><b>'+s.dog+'</b><span>договоров в таблице</span></div><div class="kpi"><b>'+f(s.sum)+' ₸</b><span>сумма договоров</span></div><div class="kpi"><b>'+f(s.part)+' ₸</b><span>частично</span></div><div class="kpi"><b>'+f(s.exp)+' ₸</b><span>ожидается</span></div></div>');
+ if(ok){var x=sumCity(B);h+=card("Лиды",'<div class="grid"><div class="kpi"><b>'+f(x.new)+'</b><span>новых лидов</span></div><div class="kpi"><b>'+pct(x.called,x.new)+'</b><span>дозвон ('+f(x.called)+')</span></div><div class="kpi"><b>'+f(x.booked)+'</b><span>записались</span></div><div class="kpi"><b>'+f(x.came)+'</b><span>приехали</span></div></div>',esc(B.periodLabel||""))}
+ $("#today").innerHTML=h;
+}
+function sumCity(B){var x={new:0,called:0,booked:0,came:0};["alm","shy"].forEach(function(c){if(!inC(c))return;var y=B.city[c];x.new+=y.new;x.called+=y.called;x.booked+=y.booked||0;x.came+=y.came||0});return x}
 function renderCalls(){
- var B=DATA&&DATA.bitrix;if(!B||B.error){noBx("calls");return}
+ var B=DATA.bitrix;if(!B||B.error){$("#calls").innerHTML=card("Звонки",'<div class="empty">'+bxErr()+'</div>');return}
  var h="";
- ["alm","shy"].forEach(function(c){
-  if(city!=="all"&&city!==c)return;
-  var x=B.city[c];
-  h+='<div class="card"><h2>'+cn(c)+' · сегодня</h2><div class="grid"><div class="kpi"><b>'+x.new+'</b><span>новых лидов</span></div><div class="kpi"><b>'+x.called+'</b><span>с исходящим звонком</span></div><div class="kpi"><b>'+fm(x.median)+'</b><span>медиана до звонка</span></div><div class="kpi"><b>'+f(B.nedozvon[c])+'</b><span>в стадии «Недозвон» сейчас</span></div></div></div>';
- });
- var nc=B.noCall.filter(function(i){return city==="all"||i.city===city}).sort(function(a,b){return b.age-a.age}).filter(function(i){return i.age>=15}).slice(0,40);
- h+='<div class="card"><h2>Лиды без звонка (за 2 дня), старше 15 мин</h2>'+(nc.map(function(i){return '<div class="row"><div><b>#'+i.id+'</b> '+i.mgr+'<div class="sub">'+cn(i.city)+' · создан '+i.created+'</div></div><div style="text-align:right;color:'+(i.age>60?"#dc2626":"inherit")+'">'+fm(i.age)+'</div></div>'}).join("")||'<div class="mu">Нет</div>')+'<div class="sub" style="margin-top:8px">Всего без звонка: '+B.noCallTotal+'. Учитываются только звонки из Bitrix (Voximplant).</div></div>';
- var ms=B.managers.filter(function(m){return city==="all"||m.city===city}).sort(function(a,b){return b.leads-a.leads});
- h+='<div class="card"><h2>Менеджеры сегодня</h2>'+(ms.map(function(m){return '<div class="row"><div><b>'+m.name+'</b><div class="sub">'+cn(m.city)+'</div></div><div style="text-align:right">'+m.leads+' лидов<div class="mu">прозвонено '+m.called+' · звонков '+m.calls+'</div></div></div>'}).join("")||'<div class="mu">Нет данных</div>')+'</div>';
+ ["alm","shy"].forEach(function(c){if(!inC(c))return;var x=B.city[c];
+  h+=card(cn(c),'<div class="grid"><div class="kpi"><b>'+f(x.new)+'</b><span>новых лидов</span></div><div class="kpi"><b>'+pct(x.called,x.new)+'</b><span>с исходящим звонком</span></div><div class="kpi"><b>'+fm(x.median)+'</b><span>медиана до звонка</span></div><div class="kpi"><b>'+f(B.nedozvon[c])+'</b><span>в «Недозвоне» сейчас</span></div></div>',esc(B.periodLabel||""))});
+ var nc=B.noCall.filter(function(i){return inC(i.city)&&i.age>=15}).sort(function(a,b){return b.age-a.age}).slice(0,40);
+ h+=card("Лиды без звонка",(nc.map(function(i){var u=dealUrl(i.id),inner='<div style="min-width:0"><b>#'+esc(i.id)+'</b> '+esc(i.mgr)+'<div class="sub">'+cn(i.city)+' · создан '+esc(i.created)+'</div></div><div class="r num'+(i.age>60?' hot':'')+'">'+fm(i.age)+(u?'<span class="chev">›</span>':'')+'</div>';return '<div class="row">'+(u?'<a class="deal" href="'+esc(u)+'" target="_blank" rel="noopener">'+inner+'</a>':inner)+'</div>'}).join("")||'<div class="empty">Нет</div>')+'<div class="sub" style="margin-top:8px">За 2 дня, старше 15 минут. Всего без звонка: '+B.noCallTotal+'. Учитываются звонки из Bitrix (Voximplant). Нажмите на лид, чтобы открыть сделку.</div>',"старше 15 мин");
  $("#calls").innerHTML=h;
 }
-function renderBx(){
- var B=DATA&&DATA.bitrix;if(!B||B.error){noBx("bx");return}
- var h='<div class="card"><h2>Bitrix24</h2><div class="grid"><div class="kpi"><b>'+(B.city.alm.new+B.city.shy.new)+'</b><span>новых сделок сегодня</span></div><div class="kpi"><b>'+B.noCallTotal+'</b><span>без звонка (2 дня)</span></div><div class="kpi"><b>'+f(B.nedozvon.alm)+'</b><span>Недозвон Алматы</span></div><div class="kpi"><b>'+f(B.nedozvon.shy)+'</b><span>Недозвон Шымкент</span></div></div><div class="sub" style="margin-top:8px">Обновлено: '+B.updated+'. Приходы и договоры считаются по таблицам, не по стадиям Bitrix.</div></div>';
- $("#bx").innerHTML=h;
+function renderLR(){
+ var L=DATA.lidorub;
+ if(!L||L.error){$("#lr").innerHTML=card("Лидорубы",'<div class="empty">'+(L&&L.error?"Ошибка: "+esc(L.error):"Нет данных")+'</div>');return}
+ var h="";
+ ["alm","shy"].forEach(function(c){if(!inC(c))return;(L[c]||[]).forEach(function(d){
+  h+=card(cn(c)+" · "+esc(d.label),'<div class="kpi" style="margin-bottom:6px"><b>'+d.booked+' / '+d.total+'</b><span>записано / слотов</span></div>'+d.items.map(function(i){var ph=i.p?String(i.p).replace(/[^+0-9]/g,""):"";return '<div class="row"><div style="min-width:0"><b class="num">'+esc(i.t)+'</b> '+esc(i.c||"—")+'<div class="sub">Лидоруб '+esc(i.n)+(i.a?" · приезд: "+esc(i.a):"")+'</div></div><div class="r">'+(ph?'<a href="tel:'+esc(ph)+'" style="color:var(--ac);font-weight:600;text-decoration:none">'+esc(i.p)+'</a>':"")+'</div></div>'}).join(""))})});
+ $("#lr").innerHTML=h||card("Лидорубы",'<div class="empty">Нет записей на ближайшие 7 дней</div>');
 }
-function renderBot(){
- $("#bot").innerHTML='<div class="card"><h2>Чат-бот ChatApp</h2><div class="row"><div>WhatsApp ОП 66-70</div><div style="color:#dc2626">заблокирован</div></div><div class="row"><div>Роботы «Записал на консультацию» (ОП Алматы)</div><div>линия 46-41</div></div><div class="row"><div>Id линии ChatApp</div><div>83542</div></div><div class="sub" style="margin-top:8px">Статус внесён вручную (09.12). Живая проверка подключится позже.</div></div>';
+function renderMgr(){
+ var h="",B=DATA.bitrix,M=mgrSum();
+ M.ms.sort(function(a,b){return b.paid-a.paid});
+ h+=card("Приход по менеджерам",M.ms.map(function(m){return '<div class="row"><div style="min-width:0"><b>'+esc(m.name)+'</b><div class="sub">'+cn(m.city)+' · '+m.dog+' дог. на '+f(m.sum)+' ₸</div></div><div class="r"><b class="num">'+f(m.paid)+' ₸</b><div class="sub">ждём '+f(m.part+m.exp)+' ₸</div></div></div>'}).join("")||'<div class="empty">Нет данных</div>',esc(DATA.month));
+ if(B&&!B.error){
+  var ms=B.managers.filter(function(m){return inC(m.city)}).sort(function(a,b){return b.leads-a.leads});
+  h+=card("Конверсия по менеджерам",ms.map(function(m){return '<div class="row" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(m.name)+'</b><span class="sub">'+cn(m.city)+' · звонков '+f(m.calls)+'</span></div><div class="fun"><div><b>'+m.leads+'</b><span>лиды</span></div><div><b>'+pct(m.called,m.leads)+'</b><span>дозвон</span></div><div><b>'+pct(m.booked||0,m.leads)+'</b><span>запись</span></div><div><b>'+pct(m.came||0,m.leads)+'</b><span>приехал</span></div></div></div>'}).join("")||'<div class="empty">Нет лидов за период</div>',esc(B.periodLabel||""));
+  h+='<div class="sub" style="padding:0 4px">Запись и приезд считаются по текущей стадии сделки в Bitrix. Договоры и приход — по таблицам «Отдел продаж».</div>';
+ }else h+=card("Конверсия",'<div class="empty">'+bxErr()+'</div>');
+ $("#mgr").innerHTML=h;
+}
+function render(){
+ if(!DATA||!DATA.cities)return;
+ renderToday();renderCalls();renderLR();renderMgr();
+ $("#upd").textContent="Обновлено "+(DATA.bitrix&&DATA.bitrix.updated||DATA.updated);
 }
 function askKey(msg){
- $("#today").innerHTML='<div class="card"><h2>Ключ доступа</h2><div class="mu">'+msg+'</div><input id="k" placeholder="Ключ"><button class="btn" style="width:100%;margin:0" id="ks">Сохранить</button></div>';
- $("#ks").onclick=function(){try{localStorage.setItem("ropkey",$("#k").value.trim())}catch(e){};KEY=$("#k").value.trim();load()};
+ go("today");$("#today").innerHTML=card("Ключ доступа",'<div class="empty">'+msg+'</div><input id="k" placeholder="Ключ" autocomplete="off"><button class="btn" id="ks">Сохранить</button>');
+ $("#ks").onclick=function(){KEY=$("#k").value.trim();try{localStorage.setItem("ropkey",KEY)}catch(e){};load()};
 }
 function load(){
  if(!KEY){$("#upd").textContent="Нужен ключ";askKey("Введите ключ доступа.");return}
- $("#upd").textContent="Загрузка…";
- fetch(API+"?key="+encodeURIComponent(KEY)).then(function(r){return r.json()}).then(function(d){
+ if(busy)return;busy=true;$("#rf").classList.add("spin");
+ if(!DATA)$("#upd").textContent="Загрузка…";
+ var p=per;
+ fetch(API+"?key="+encodeURIComponent(KEY)+"&p="+p).then(function(r){return r.json()}).then(function(d){
   if(d.error){$("#upd").textContent="Нет доступа";askKey("Ключ не подошёл. Введите заново.");return}
+  if(p!==per)return;
   DATA=d;try{localStorage.setItem("ropdata",JSON.stringify(d))}catch(e){};render();
  }).catch(function(){
-  try{var c=localStorage.getItem("ropdata");if(c){DATA=JSON.parse(c);render();$("#upd").textContent="Нет сети. Данные: "+DATA.updated;return}}catch(e){}
-  $("#upd").textContent="Нет сети";
- });
+  try{var c=localStorage.getItem("ropdata");if(c&&!DATA){DATA=JSON.parse(c);render()}}catch(e){}
+  $("#upd").textContent="Нет сети"+(DATA?". Данные: "+DATA.updated:"");
+ }).finally(function(){busy=false;$("#rf").classList.remove("spin")});
 }
 function go(t){document.querySelectorAll("section").forEach(function(s){s.classList.toggle("on",s.id===t)});document.querySelectorAll("nav button").forEach(function(b){b.classList.toggle("on",b.dataset.t===t)});scrollTo(0,0)}
 $("#nav").onclick=function(e){var b=e.target.closest("button");if(b)go(b.dataset.t)};
+document.querySelector("main").onclick=function(e){var b=e.target.closest("[data-go]");if(b)go(b.dataset.go)};
 $("#city").onclick=function(e){var b=e.target.closest("button");if(!b)return;city=b.dataset.c;document.querySelectorAll("#city button").forEach(function(x){x.classList.toggle("on",x===b)});render()};
+$("#per").onclick=function(e){var b=e.target.closest("button");if(!b||b.dataset.p===per)return;per=b.dataset.p;document.querySelectorAll("#per button").forEach(function(x){x.classList.toggle("on",x===b)});busy=false;$("#upd").textContent="Загрузка…";load()};
 $("#rf").onclick=load;
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js")}
 go("today");load();
