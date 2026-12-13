@@ -36,7 +36,7 @@ function f(n){return Math.round(n).toLocaleString("ru-RU")}
 var tabs=[["today","📊","Сегодня"],["calls","📞","Звонки"],["ads","🎯","Таргет"],["bx","🗂","Bitrix"],["bot","🤖","Бот"],["lr","📅","Лидорубы"]];
 $("#nav").innerHTML=tabs.map(function(t){return '<button data-t="'+t[0]+'"><span>'+t[1]+'</span>'+t[2]+'</button>'}).join("");
 var soon='<div class="card"><h2>Не подключено</h2><div class="mu">Этот раздел подключим следующим шагом.</div></div>';
-["calls","ads","bx","bot"].forEach(function(id){$("#"+id).innerHTML=soon});
+["calls","ads","bx"].forEach(function(id){$("#"+id).innerHTML=soon});
 function render(){
  if(!DATA)return;
  var ms=[];
@@ -47,7 +47,7 @@ function render(){
  ms.sort(function(a,b){return b.paid-a.paid});
  h+=ms.map(function(m){return '<div class="row"><div><b>'+m.name+'</b><div class="sub">'+(m.city==="alm"?"Алматы":"Шымкент")+' · '+m.dog+' дог. на '+f(m.sum)+' ₸</div></div><div style="text-align:right">'+f(m.paid)+' ₸<div class="mu">ждём '+f(m.part+m.exp)+' ₸</div></div></div>'}).join("")||'<div class="mu">Нет данных</div>';
  $("#today").innerHTML=h+'</div>';
- renderLR();
+ renderLR();renderCalls();renderAds();renderBx();renderBot();
  $("#upd").textContent="Данные: "+DATA.updated;
 }
 
@@ -66,6 +66,37 @@ function renderLR(){
   });
  });
  $("#lr").innerHTML=any?h:'<div class="card"><h2>Лидорубы</h2><div class="mu">Нет данных на ближайшие 7 дней</div></div>';
+}
+
+function fm(m){if(m===null||m===undefined)return "—";m=Math.round(m);if(m<60)return m+" мин";if(m<1440)return Math.floor(m/60)+" ч "+(m%60)+" мин";return Math.floor(m/1440)+" д "+Math.floor((m%1440)/60)+" ч"}
+function cn(c){return c==="alm"?"Алматы":"Шымкент"}
+function noBx(id){$("#"+id).innerHTML='<div class="card"><h2>Bitrix</h2><div class="mu">'+((DATA&&DATA.bitrix&&DATA.bitrix.error)?"Ошибка: "+DATA.bitrix.error:"Нет данных")+'</div></div>'}
+function renderCalls(){
+ var B=DATA&&DATA.bitrix;if(!B||B.error){noBx("calls");return}
+ var h="";
+ ["alm","shy"].forEach(function(c){
+  if(city!=="all"&&city!==c)return;
+  var x=B.city[c];
+  h+='<div class="card"><h2>'+cn(c)+' · сегодня</h2><div class="grid"><div class="kpi"><b>'+x.new+'</b><span>новых лидов</span></div><div class="kpi"><b>'+x.called+'</b><span>с исходящим звонком</span></div><div class="kpi"><b>'+fm(x.median)+'</b><span>медиана до звонка</span></div><div class="kpi"><b>'+f(B.nedozvon[c])+'</b><span>в стадии «Недозвон» сейчас</span></div></div></div>';
+ });
+ var nc=B.noCall.filter(function(i){return city==="all"||i.city===city}).sort(function(a,b){return b.age-a.age}).filter(function(i){return i.age>=15}).slice(0,40);
+ h+='<div class="card"><h2>Лиды без звонка (за 2 дня), старше 15 мин</h2>'+(nc.map(function(i){return '<div class="row"><div><b>#'+i.id+'</b> '+i.mgr+'<div class="sub">'+cn(i.city)+' · создан '+i.created+'</div></div><div style="text-align:right;color:'+(i.age>60?"#dc2626":"inherit")+'">'+fm(i.age)+'</div></div>'}).join("")||'<div class="mu">Нет</div>')+'<div class="sub" style="margin-top:8px">Всего без звонка: '+B.noCallTotal+'. Учитываются только звонки из Bitrix (Voximplant).</div></div>';
+ var ms=B.managers.filter(function(m){return city==="all"||m.city===city}).sort(function(a,b){return b.leads-a.leads});
+ h+='<div class="card"><h2>Менеджеры сегодня</h2>'+(ms.map(function(m){return '<div class="row"><div><b>'+m.name+'</b><div class="sub">'+cn(m.city)+'</div></div><div style="text-align:right">'+m.leads+' лидов<div class="mu">прозвонено '+m.called+' · звонков '+m.calls+'</div></div></div>'}).join("")||'<div class="mu">Нет данных</div>')+'</div>';
+ $("#calls").innerHTML=h;
+}
+function renderAds(){
+ var B=DATA&&DATA.bitrix;if(!B||B.error){noBx("ads");return}
+ var h='<div class="card"><h2>Лиды сегодня по кампаниям и креативам</h2>'+(B.campaigns.map(function(c){return '<div class="row"><div>'+c.k+'</div><div><b>'+c.n+'</b></div></div>'}).join("")||'<div class="mu">Нет</div>')+'</div><div class="card"><h2>Meta Ads</h2><div class="mu">Расход и цена лида/договора появятся после подключения токена Meta.</div></div>';
+ $("#ads").innerHTML=h;
+}
+function renderBx(){
+ var B=DATA&&DATA.bitrix;if(!B||B.error){noBx("bx");return}
+ var h='<div class="card"><h2>Bitrix24</h2><div class="grid"><div class="kpi"><b>'+(B.city.alm.new+B.city.shy.new)+'</b><span>новых сделок сегодня</span></div><div class="kpi"><b>'+B.noCallTotal+'</b><span>без звонка (2 дня)</span></div><div class="kpi"><b>'+f(B.nedozvon.alm)+'</b><span>Недозвон Алматы</span></div><div class="kpi"><b>'+f(B.nedozvon.shy)+'</b><span>Недозвон Шымкент</span></div></div><div class="sub" style="margin-top:8px">Обновлено: '+B.updated+'. Приходы и договоры считаются по таблицам, не по стадиям Bitrix.</div></div>';
+ $("#bx").innerHTML=h;
+}
+function renderBot(){
+ $("#bot").innerHTML='<div class="card"><h2>Чат-бот ChatApp</h2><div class="row"><div>WhatsApp ОП 66-70</div><div style="color:#dc2626">заблокирован</div></div><div class="row"><div>Роботы «Записал на консультацию» (ОП Алматы)</div><div>линия 46-41</div></div><div class="row"><div>Id линии ChatApp</div><div>83542</div></div><div class="sub" style="margin-top:8px">Статус внесён вручную (09.12). Живая проверка подключится позже.</div></div>';
 }
 function askKey(msg){
  $("#today").innerHTML='<div class="card"><h2>Ключ доступа</h2><div class="mu">'+msg+'</div><input id="k" placeholder="Ключ"><button class="btn" style="width:100%;margin:0" id="ks">Сохранить</button></div>';
