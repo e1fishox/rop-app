@@ -130,14 +130,24 @@ function renderCalls(){
  h+=card("Лиды без звонка",(nc.map(function(i){var u=dealUrl(i.id),inner='<div style="min-width:0"><b>#'+esc(i.id)+'</b> '+esc(i.mgr)+'<div class="sub">'+cn(i.city)+' · создан '+esc(i.created)+'</div></div><div class="r num'+(i.age>60?' hot':'')+'">'+fm(i.age)+(u?'<span class="chev">›</span>':'')+'</div>';return '<div class="row">'+(u?'<a class="deal" href="'+esc(u)+'" target="_blank" rel="noopener">'+inner+'</a>':inner)+'</div>'}).join("")||'<div class="empty">Нет</div>')+'<div class="sub" style="margin-top:8px">За 2 дня, старше 15 минут. Всего без звонка: '+B.noCallTotal+'. Учитываются звонки из Bitrix (Voximplant). Нажмите на лид, чтобы открыть сделку.</div>',"старше 15 мин");
  $("#calls").innerHTML=h;
 }
+var LRNUM={"9106":"1","9100":"2"};
+function lrRec(p,id,all,part){var L=DATA.lrm;if(!L||L.error||!L.days)return null;var n=LRNUM[id],td=L.today,t=Date.parse(td+"T00:00:00Z"),D=86400000,ks=[];
+ function k(x){return new Date(x).toISOString().slice(0,10)}
+ if(p==="today")ks=[td];else if(p==="yday")ks=[k(t-D)];else if(p==="week"){for(var i=0;i<7;i++)ks.push(k(t-i*D))}else{var m0=Date.parse(td.slice(0,8)+"01T00:00:00Z");for(var x=m0;x<=t;x+=D)ks.push(k(x))}
+ if(!ks.some(function(d){return d>=L.since}))return null;
+ if(part&&ks.some(function(d){return d<L.since}))return null;
+ var s=0;ks.forEach(function(d){var x=L.days[d];if(x)["alm","shy"].forEach(function(c){if((all||inC(c))&&x[c])s+=x[c][n]||0})});return s}
 function lrCalls(){
- var X=DATA.bx;if(!X)return "";var P=[["today","Сегодня"],["yday","Вчера"],["week","7 дней"],["month","Месяц"]];
+ var X=DATA.bx||{};var P=[["today","Сегодня"],["yday","Вчера"],["week","7 дней"],["month","Месяц"]];
  function get(p,id){var B=X[p];if(!B||B.error||!B.managers)return null;var r=null;B.managers.forEach(function(m){if(m.id===id)r=m});return r||{leads:0,called:0,booked:0,calls:0}}
- var ids=Object.keys(LRID),h='<div class="fun" style="grid-template-columns:1.3fr repeat(4,minmax(0,1fr));margin-top:0"><div><span>звонков</span></div>'+P.map(function(p){return '<div><span>'+p[1]+'</span></div>'}).join("")+'</div>';
- ids.forEach(function(id){h+='<div class="fun" style="grid-template-columns:1.3fr repeat(4,minmax(0,1fr))"><div><b style="font-size:14px">'+esc(LRID[id])+'</b></div>'+P.map(function(p){var m=get(p[0],id);return '<div><b>'+(m?f(m.calls):'—')+'</b></div>'}).join("")+'</div>'});
+ var ids=Object.keys(LRID),G='style="grid-template-columns:1.3fr repeat(4,minmax(0,1fr))',hd=function(t){return '<div class="fun" '+G+(t?';margin-top:12px':';margin-top:0')+'"><div><span>'+t+'</span></div>'+P.map(function(p){return '<div><span>'+p[1]+'</span></div>'}).join("")+'</div>'};
+ var row=function(cell){return ids.map(function(id){return '<div class="fun" '+G+'"><div><b style="font-size:14px">'+esc(LRID[id])+'</b></div>'+P.map(function(p){return '<div><b>'+cell(p[0],id)+'</b></div>'}).join("")+'</div>'}).join("")};
+ var h=hd("записей")+row(function(p,id){var r=lrRec(p,id);return r==null?'—':f(r)});
+ h+=hd("звонков")+row(function(p,id){var m=get(p,id);return m?f(m.calls):'—'});
+ h+=hd("звонок→запись")+row(function(p,id){var m=get(p,id),r=lrRec(p,id,1,1);return m&&r!=null&&m.calls?pct(r,m.calls):'—'});
  var mo=ids.map(function(id){var m=get("month",id);return m?esc(LRID[id])+': лидов '+f(m.leads)+', звонили '+pct(m.called,m.leads)+', запись '+pct(m.booked||0,m.leads):""}).filter(Boolean).join("<br>");
- h+='<div class="sub" style="margin-top:8px">'+(mo?'С начала месяца — '+mo+'.<br>':'')+'Исходящие звонки из Bitrix (Voximplant) по сделкам. Сегодня — с 00:00.</div>';
- return card("Звонки лидорубов",h,X.today&&X.today.updated?esc(X.today.updated):"");
+ h+='<div class="sub" style="margin-top:8px">Записи — новые строки в таблице записей лидорубов в тот день, когда их внесли (не дата консультации); переносы не считаются. Учёт идёт с 14.12, поэтому «7 дней» и «Месяц» пока неполные, а конверсия за них появится, когда наберутся данные. Звонки — исходящие из Bitrix (Voximplant), по обоим городам.'+(mo?'<br>Bitrix с начала месяца — '+mo+'.':'')+'</div>';
+ return card("Лидорубы: записи и звонки",h,X.today&&X.today.updated?esc(X.today.updated):"");
 }
 function renderLR(){
  var L=DATA.lidorub;
