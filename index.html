@@ -145,8 +145,10 @@ function lrCalls(){
  var h=hd("записей")+row(function(p,id){var r=lrRec(p,id);return r==null?'—':f(r)});
  h+=hd("звонков")+row(function(p,id){var m=get(p,id);return m?f(m.calls):'—'});
  h+=hd("звонок→запись")+row(function(p,id){var m=get(p,id),r=lrRec(p,id,1,1);return m&&r!=null&&m.calls?pct(r,m.calls):'—'});
+ var Q=DATA.lrd;function dz(p,id){if(!Q||Q.error||!Q.p||!Q.p[p]||!Q.p[p][id])return null;var x=Q.p[p][id],o={leads:0,reached:0};["alm","shy"].forEach(function(c){if(inC(c)&&x[c]){o.leads+=x[c].leads;o.reached+=x[c].reached}});return o}
+ h+=hd("лид→дозвон")+row(function(p,id){var o=dz(p,id);return o&&o.leads?pct(o.reached,o.leads)+'<div class="sub" style="font-weight:400">'+f(o.reached)+' из '+f(o.leads)+'</div>':'—'});
  var mo=ids.map(function(id){var m=get("month",id);return m?esc(LRID[id])+': лидов '+f(m.leads)+', звонили '+pct(m.called,m.leads)+', запись '+pct(m.booked||0,m.leads):""}).filter(Boolean).join("<br>");
- h+='<div class="sub" style="margin-top:8px">Записи — новые строки в таблице записей лидорубов в тот день, когда их внесли (не дата консультации); переносы не считаются. Учёт идёт с 14.12, поэтому «7 дней» и «Месяц» пока неполные, а конверсия за них появится, когда наберутся данные. Звонки — исходящие из Bitrix (Voximplant), по обоим городам.'+(mo?'<br>Bitrix с начала месяца — '+mo+'.':'')+'</div>';
+ h+='<div class="sub" style="margin-top:8px">Записи — новые строки в таблице записей лидорубов в тот день, когда их внесли (не дата консультации); переносы не считаются. Учёт идёт с 14.12, поэтому «7 дней» и «Месяц» пока неполные, а конверсия за них появится, когда наберутся данные. Звонки — исходящие из Bitrix (Voximplant), по обоим городам.'+'<br>Лид→дозвон — лиды Bitrix, созданные в периоде и назначенные на лидоруба, до которых удалось дозвониться: '+(Q&&Q.rule?esc(Q.rule):'звонок соединился и длился от 10 сек')+' (исходящий звонок лидоруба через Bitrix-телефонию). Звонки с мобильного и WhatsApp сюда не попадают; лиды Шымкента на лидорубов в Bitrix не назначаются, поэтому по Шымкенту прочерк.'+(mo?'<br>Bitrix с начала месяца — '+mo+'.':'')+'</div>';
  return card("Лидорубы: записи и звонки",h,X.today&&X.today.updated?esc(X.today.updated):"");
 }
 function renderLR(){
