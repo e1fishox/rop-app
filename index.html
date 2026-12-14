@@ -160,7 +160,7 @@ function renderMgr(){
  $("#mgr").innerHTML=h;
 }
 
-/* Средняя конверсия отдела по умолчанию (1–13 декабря 2026, Шымкент — ноябрь) */
+/* Средняя конверсия отдела по умолчанию, если данных месяца мало (1–13 декабря 2026, Шымкент — ноябрь) */
 var DEF={alm:{l2b:.158,b2v:.588,v2d:.338,cash:584000},shy:{l2b:.183,b2v:.493,v2d:.338,cash:240000}};
 function rates(c){
  var d=DEF[c],r={l2b:d.l2b,b2v:d.b2v,v2d:d.v2d,cash:d.cash,live:[]};
@@ -168,8 +168,10 @@ function rates(c){
  if(dog>=10){r.cash=cash/dog;r.live.push("чек")}
  var Z=DATA.zap&&!DATA.zap.error?DATA.zap[c]:null,BM=DATA.bx&&DATA.bx.month&&!DATA.bx.month.error?DATA.bx.month.city[c]:null;
  if(Z&&BM&&Z.b>=30&&BM.new>=100){r.l2b=Z.b/BM.new;r.live.push("лид→запись")}
- if(Z&&Z.came>=20&&Z.dog>0){r.v2d=Z.dog/Z.came;r.live.push("приезд→договор")}
  if(Z&&Z.came+Z.no>=20){r.b2v=Z.came/(Z.came+Z.no);r.live.push("запись→приезд")}
+ if(Z&&Z.came>=20&&Z.dog>0){r.v2d=Z.dog/Z.came;r.live.push("приезд→договор")}
+ /* Шымкент не пишет «договор» в таблице записей: приезды оцениваем как прошедшие записи × запись→приезд */
+ else if(Z&&!Z.dog&&dog>=5&&Z.bp>=30&&Z.came+Z.no>=20){r.v2d=Math.min(.9,dog/(Z.bp*r.b2v));r.est=Math.round(Z.bp*r.b2v);r.live.push("приезд→договор")}
  return r;
 }
 function planCity(c){
@@ -181,7 +183,7 @@ function planCity(c){
  function cell(n,lab,fact){var h='<div><b>'+f(n)+'</b><span>'+lab+'</span>';if(fact!=null){var rest=Math.max(0,n-fact);h+='<i>есть '+f(fact)+(rest?' · '+(Math.round(rest/left*10)/10).toString().replace(".",",")+'/день':' ✓')+'</i>'}return h+'</div>'}
  var h='<div class="pin"><input inputmode="numeric" data-plan="'+c+'" value="'+(P?f(P):"")+'" placeholder="План, ₸" aria-label="План '+cn(c)+'"><span>₸</span></div>';
  h+='<div class="need">'+cell(ld,'лидов',fl)+cell(bk,'записей',fb)+cell(vis,'приездов',fv)+cell(dog,'договоров',fd)+'</div>';
- h+='<div class="sub" style="margin-top:10px">Конверсия: лид→запись '+pct(r.l2b,1)+' · запись→приезд '+pct(r.b2v,1)+' · приезд→договор '+pct(r.v2d,1)+'. Один договор даёт в месяц ~'+f(r.cash)+' ₸.'+(Z&&Z.b?' В таблице записей приезд отмечен у '+f(Z.came+Z.no)+' из '+f(Z.b)+' записей, поэтому «есть» по приездам занижено.':'')+'</div>';
+ h+='<div class="sub" style="margin-top:10px">Конверсия: лид→запись '+pct(r.l2b,1)+' · запись→приезд '+pct(r.b2v,1)+' · приезд→договор '+pct(r.v2d,1)+'. Один договор даёт в месяц ~'+f(r.cash)+' ₸.'+(Z&&Z.b?' В таблице записей приезд отмечен у '+f(Z.came+Z.no)+' из '+f(Z.bp||Z.b)+' прошедших записей, поэтому «есть» по приездам занижено.':'')+(r.est?' Приезд→договор посчитан как '+f(fd)+' '+pl(fd,'договор','договора','договоров')+' из таблицы «Отдел продаж» на ~'+f(r.est)+' приездов (прошедшие записи × доля приехавших).':'')+'</div>';
  var tot=got+wait;
  h+='<div class="prog"><i style="width:'+(P?Math.min(100,got*100/P):0)+'%"></i></div><div class="sub">Получено '+f(got)+' ₸, ждём по графику '+f(wait)+' ₸. '+(P?(tot>=P?'Если собрать платежи, план закрыт.':'Не хватает '+f(P-tot)+' ₸ ≈ '+Math.ceil((P-tot)/r.cash)+' '+pl(Math.ceil((P-tot)/r.cash),'договор','договора','договоров')+' за '+left+' '+pl(left,'день','дня','дней')+'.'):'')+'</div>';
  return card(cn(c)+' · план прихода',h,r.live.length?'по данным месяца':'средняя отдела');
