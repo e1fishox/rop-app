@@ -85,7 +85,13 @@ function card(lab,inner,right){return '<div class="card"><div class="lab">'+lab+
 function bxErr(){var B=DATA&&DATA.bitrix;return !B?"Нет данных Bitrix":B.error?"Ошибка Bitrix: "+esc(B.error):""}
 function dealUrl(id){var p=DATA&&DATA.bitrix&&DATA.bitrix.portal;return p?p+"/crm/deal/details/"+encodeURIComponent(id)+"/":null}
 function mgrSum(){var s={dog:0,sum:0,dep:0,paid:0,part:0,exp:0},ms=[];["alm","shy"].forEach(function(c){if(inC(c))(DATA.cities[c]||[]).forEach(function(m){ms.push(m);s.dog+=m.dog;s.sum+=m.sum;s.dep+=m.dep||0;s.paid+=m.paid;s.part+=m.part;s.exp+=m.exp})});return {s:s,ms:ms}}
-var LRN={"1":"Молдир","2":"Айнур"};function lrName(n){return LRN[String(n)]||("Лидоруб "+n)}
+var LRN={"1":"Молдир","2":"Айнур"};
+/* Лидорубы в Bitrix (ID пользователя) */
+var LRID={"9106":"Молдир","9100":"Айнур"};
+var BXALIAS={"Zhansaya Sadyk":"Жансая"};
+function fw(s){return String(s||"").trim().split(/\s+/)[0].toLowerCase()}
+function tblMgr(bm){var n=fw(BXALIAS[bm.name]||bm.name),r=null;((DATA.cities&&DATA.cities[bm.city])||[]).forEach(function(m){if(fw(m.name)===n)r=m});return r}
+function lrName(n){return LRN[String(n)]||("Лидоруб "+n)}
 function lrBy(it){var c={};it.forEach(function(i){var k=lrName(i.n);c[k]=(c[k]||0)+1});var k=Object.keys(c);return k.length?'<div class="sub" style="margin-bottom:6px">'+k.map(function(x){return esc(x)+': '+c[x]}).join(' · ')+'</div>':''}
 function lrToday(){var L=DATA.lidorub,n=0,t=0;if(!L||L.error)return null;["alm","shy"].forEach(function(c){if(!inC(c))return;var d=(L[c]||[])[0];if(d){n+=d.booked;t+=d.total}});return {n:n,t:t}}
 
@@ -102,7 +108,7 @@ function renderToday(){
  h+=card("Требует внимания",al.join("")||'<div class="empty">Всё спокойно</div>');
  var M=mgrSum(),s=M.s,plan=(inC("alm")?PLAN.alm||0:0)+(inC("shy")?PLAN.shy||0:0);
  var got=s.dep+s.paid,now=new Date(),day=now.getDate(),dim=new Date(now.getFullYear(),now.getMonth()+1,0).getDate(),fc=got/day*dim;
- var ph='<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><div class="big">'+f(got)+' ₸</div><div class="sub">'+(plan?'из '+f(plan)+' ₸':'задатки и оплаты')+'</div></div>';
+ var ph='<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><div class="big">'+f(got)+' ₸</div><div class="sub">'+(plan?'из '+f(plan)+' ₸':'задатки + оплаты')+'</div></div><div class="sub">оплаты '+f(s.paid)+' ₸ + задатки '+f(s.dep)+' ₸</div>';
  if(plan)ph+='<div class="prog"><i style="width:'+Math.min(100,got*100/plan)+'%"></i></div><div class="sub">Выполнено '+pct(got,plan)+' · прогноз на конец месяца <b class="num" style="color:var(--tx)">'+f(fc)+' ₸</b> ('+pct(fc,plan)+')</div>';
  else ph+='<div class="sub" style="margin-top:6px">Прогноз на конец месяца: <b class="num" style="color:var(--tx)">'+f(fc)+' ₸</b>. План не задан.</div>';
  h+=card(esc(DATA.month)+" · приход",ph);
@@ -120,23 +126,33 @@ function renderCalls(){
  h+=card("Лиды без звонка",(nc.map(function(i){var u=dealUrl(i.id),inner='<div style="min-width:0"><b>#'+esc(i.id)+'</b> '+esc(i.mgr)+'<div class="sub">'+cn(i.city)+' · создан '+esc(i.created)+'</div></div><div class="r num'+(i.age>60?' hot':'')+'">'+fm(i.age)+(u?'<span class="chev">›</span>':'')+'</div>';return '<div class="row">'+(u?'<a class="deal" href="'+esc(u)+'" target="_blank" rel="noopener">'+inner+'</a>':inner)+'</div>'}).join("")||'<div class="empty">Нет</div>')+'<div class="sub" style="margin-top:8px">За 2 дня, старше 15 минут. Всего без звонка: '+B.noCallTotal+'. Учитываются звонки из Bitrix (Voximplant). Нажмите на лид, чтобы открыть сделку.</div>',"старше 15 мин");
  $("#calls").innerHTML=h;
 }
+function lrCalls(){
+ var X=DATA.bx;if(!X)return "";var P=[["today","Сегодня"],["yday","Вчера"],["week","7 дней"],["month","Месяц"]];
+ function get(p,id){var B=X[p];if(!B||B.error||!B.managers)return null;var r=null;B.managers.forEach(function(m){if(m.id===id)r=m});return r||{leads:0,called:0,booked:0,calls:0}}
+ var ids=Object.keys(LRID),h='<div class="fun" style="grid-template-columns:1.3fr repeat(4,minmax(0,1fr));margin-top:0"><div><span>звонков</span></div>'+P.map(function(p){return '<div><span>'+p[1]+'</span></div>'}).join("")+'</div>';
+ ids.forEach(function(id){h+='<div class="fun" style="grid-template-columns:1.3fr repeat(4,minmax(0,1fr))"><div><b style="font-size:14px">'+esc(LRID[id])+'</b></div>'+P.map(function(p){var m=get(p[0],id);return '<div><b>'+(m?f(m.calls):'—')+'</b></div>'}).join("")+'</div>'});
+ var mo=ids.map(function(id){var m=get("month",id);return m?esc(LRID[id])+': лидов '+f(m.leads)+', звонили '+pct(m.called,m.leads)+', запись '+pct(m.booked||0,m.leads):""}).filter(Boolean).join("<br>");
+ h+='<div class="sub" style="margin-top:8px">'+(mo?'С начала месяца — '+mo+'.<br>':'')+'Исходящие звонки из Bitrix (Voximplant) по сделкам. Сегодня — с 00:00.</div>';
+ return card("Звонки лидорубов",h,X.today&&X.today.updated?esc(X.today.updated):"");
+}
 function renderLR(){
  var L=DATA.lidorub;
- if(!L||L.error){$("#lr").innerHTML=card("Лидорубы",'<div class="empty">'+(L&&L.error?"Ошибка: "+esc(L.error):"Нет данных")+'</div>');return}
- var h="";
+ if(!L||L.error){$("#lr").innerHTML=lrCalls()+card("Лидорубы",'<div class="empty">'+(L&&L.error?"Ошибка: "+esc(L.error):"Нет данных")+'</div>');return}
+ var h=lrCalls();
  ["alm","shy"].forEach(function(c){if(!inC(c))return;(L[c]||[]).forEach(function(d){
   h+=card(cn(c)+" · "+esc(d.label),'<div class="kpi" style="margin-bottom:6px"><b>'+d.booked+' / '+d.total+'</b><span>записано / слотов</span></div>'+lrBy(d.items)+d.items.map(function(i){var ph=i.p?String(i.p).replace(/[^+0-9]/g,""):"";return '<div class="row"><div style="min-width:0"><b class="num">'+esc(i.t)+'</b> '+esc(i.c||"—")+'<div class="sub">'+esc(lrName(i.n))+(i.a?" · приезд: "+esc(i.a):"")+'</div></div><div class="r">'+(ph?'<a href="tel:'+esc(ph)+'" style="color:var(--ac);font-weight:600;text-decoration:none">'+esc(i.p)+'</a>':"")+'</div></div>'}).join(""))})});
- $("#lr").innerHTML=h||card("Лидорубы",'<div class="empty">Нет записей на ближайшие 7 дней</div>');
+ $("#lr").innerHTML=h+(h.indexOf("· ")<0?card("Лидорубы",'<div class="empty">Нет записей на ближайшие 7 дней</div>'):"");
 }
 function renderMgr(){
  var h="",B=DATA.bitrix,M=mgrSum();
  M.ms.sort(function(a,b){return ((b.dep||0)+b.paid)-((a.dep||0)+a.paid)});
  h+=card("Приход по менеджерам",M.ms.map(function(m){return '<div class="row"><div style="min-width:0"><b>'+esc(m.name)+'</b><div class="sub">'+cn(m.city)+' · '+m.dog+' дог. на '+f(m.sum)+' ₸</div></div><div class="r"><b class="num">'+f((m.dep||0)+m.paid)+' ₸</b><div class="sub">'+(m.dep?'задатки '+f(m.dep)+' · ':'')+'ждём '+f(m.part+m.exp)+' ₸</div></div></div>'}).join("")||'<div class="empty">Нет данных</div>',esc(DATA.month));
- if(B&&!B.error){
-  var ms=B.managers.filter(function(m){return inC(m.city)}).sort(function(a,b){return b.leads-a.leads});
-  h+=card("Конверсия по менеджерам",ms.map(function(m){return '<div class="row" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(m.name)+'</b><span class="sub">'+cn(m.city)+' · звонков '+f(m.calls)+'</span></div><div class="fun"><div><b>'+m.leads+'</b><span>лиды</span></div><div><b>'+pct(m.called,m.leads)+'</b><span>дозвон</span></div><div><b>'+pct(m.booked||0,m.leads)+'</b><span>запись</span></div><div><b>'+pct(m.came||0,m.leads)+'</b><span>приехал</span></div></div></div>'}).join("")||'<div class="empty">Нет лидов за период</div>',esc(B.periodLabel||""));
-  h+='<div class="sub" style="padding:0 4px">Запись и приезд считаются по текущей стадии сделки в Bitrix. Договоры и приход — по таблицам «Отдел продаж».</div>';
- }else h+=card("Конверсия",'<div class="empty">'+bxErr()+'</div>');
+ var BM=DATA.bx&&DATA.bx.month;
+ if(BM&&!BM.error){
+  var ms=BM.managers.filter(function(m){return inC(m.city)&&!LRID[m.id]}).map(function(m){var t=tblMgr(m);return {name:m.name,city:m.city,leads:m.leads,called:m.called,booked:m.booked||0,calls:m.calls,dog:t?t.dog:0}}).filter(function(m){return m.leads>=3||m.dog}).sort(function(a,b){return b.leads-a.leads});
+  h+=card("Конверсия по менеджерам",ms.map(function(m){return '<div class="row" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(m.name)+'</b><span class="sub">'+cn(m.city)+' · звонков '+f(m.calls)+'</span></div><div class="fun"><div><b>'+f(m.leads)+'</b><span>лидов</span></div><div><b>'+pct(m.called,m.leads)+'</b><span>звонили</span></div><div><b>'+pct(m.booked,m.leads)+'</b><span>запись</span></div><div><b>'+(m.leads>=10?pct(m.dog,m.leads):'—')+'</b><span>договор ('+m.dog+')</span></div></div></div>'}).join("")||'<div class="empty">Нет лидов за месяц</div>',"с начала месяца");
+  h+='<div class="sub" style="padding:0 4px">Лиды, звонки и записи — из Bitrix (лиды, где ответственный этот менеджер). Договоры — из таблицы «Отдел продаж». Лидорубы вынесены на вкладку «Лидорубы». В Шымкенте звонки почти не фиксируются в Bitrix, поэтому «звонили» там занижено.</div>';
+ }else h+=card("Конверсия",'<div class="empty">'+(BM&&BM.error?"Ошибка Bitrix: "+esc(BM.error):"Нет данных Bitrix за месяц")+'</div>');
  $("#mgr").innerHTML=h;
 }
 
@@ -149,7 +165,7 @@ function rates(c){
  var Z=DATA.zap&&!DATA.zap.error?DATA.zap[c]:null,BM=DATA.bx&&DATA.bx.month&&!DATA.bx.month.error?DATA.bx.month.city[c]:null;
  if(Z&&BM&&Z.b>=30&&BM.new>=100){r.l2b=Z.b/BM.new;r.live.push("лид→запись")}
  if(Z&&Z.came>=20&&Z.dog>0){r.v2d=Z.dog/Z.came;r.live.push("приезд→договор")}
- if(Z&&Z.b>=30&&dog>=10){var b2d=dog/Z.b;r.b2v=Math.min(.95,b2d/r.v2d);r.live.push("запись→приезд")}
+ if(Z&&Z.came+Z.no>=20){r.b2v=Z.came/(Z.came+Z.no);r.live.push("запись→приезд")}
  return r;
 }
 function planCity(c){
@@ -161,7 +177,7 @@ function planCity(c){
  function cell(n,lab,fact){var h='<div><b>'+f(n)+'</b><span>'+lab+'</span>';if(fact!=null){var rest=Math.max(0,n-fact);h+='<i>есть '+f(fact)+(rest?' · '+(Math.round(rest/left*10)/10).toString().replace(".",",")+'/день':' ✓')+'</i>'}return h+'</div>'}
  var h='<div class="pin"><input inputmode="numeric" data-plan="'+c+'" value="'+(P?f(P):"")+'" placeholder="План, ₸" aria-label="План '+cn(c)+'"><span>₸</span></div>';
  h+='<div class="need">'+cell(ld,'лидов',fl)+cell(bk,'записей',fb)+cell(vis,'приездов',fv)+cell(dog,'договоров',fd)+'</div>';
- h+='<div class="sub" style="margin-top:10px">Конверсия: лид→запись '+pct(r.l2b,1)+' · запись→приезд '+pct(r.b2v,1)+' · приезд→договор '+pct(r.v2d,1)+'. Один договор даёт в месяц ~'+f(r.cash)+' ₸.</div>';
+ h+='<div class="sub" style="margin-top:10px">Конверсия: лид→запись '+pct(r.l2b,1)+' · запись→приезд '+pct(r.b2v,1)+' · приезд→договор '+pct(r.v2d,1)+'. Один договор даёт в месяц ~'+f(r.cash)+' ₸.'+(Z&&Z.b?' В таблице записей приезд отмечен у '+f(Z.came+Z.no)+' из '+f(Z.b)+' записей, поэтому «есть» по приездам занижено.':'')+'</div>';
  var tot=got+wait;
  h+='<div class="prog"><i style="width:'+(P?Math.min(100,got*100/P):0)+'%"></i></div><div class="sub">Получено '+f(got)+' ₸, ждём по графику '+f(wait)+' ₸. '+(P?(tot>=P?'Если собрать платежи, план закрыт.':'Не хватает '+f(P-tot)+' ₸ ≈ '+Math.ceil((P-tot)/r.cash)+' '+pl(Math.ceil((P-tot)/r.cash),'договор','договора','договоров')+' за '+left+' '+pl(left,'день','дня','дней')+'.'):'')+'</div>';
  return card(cn(c)+' · план прихода',h,r.live.length?'по данным месяца':'средняя отдела');
