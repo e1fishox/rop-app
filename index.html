@@ -52,6 +52,10 @@ input{width:100%;padding:12px;border-radius:12px;border:1px solid var(--ln);back
 .pin{display:flex;align-items:center;gap:8px}.pin input{margin:4px 0;font-size:18px;font-weight:600}.pin span{color:var(--mu);font-size:14px}
 .need{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}.need div{background:var(--bg);border-radius:10px;padding:8px}.need b{display:block;font-size:18px;font-variant-numeric:tabular-nums}.need span{font-size:11px;color:var(--mu);display:block}.need i{font-style:normal;font-size:11px;color:var(--ac)}
 .btn{width:100%;padding:12px;border-radius:12px;border:0;background:var(--ac);color:var(--acTx);font-weight:600}
+.qa{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--ln);padding:10px 0}.qa:first-of-type{border-top:0;padding-top:2px}
+.sc{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:26px;padding:0 6px;border-radius:8px;font-weight:700;font-variant-numeric:tabular-nums;background:var(--acSoft);color:var(--ac)}.sc.lo{background:var(--warnSoft);color:var(--warn)}.sc.mid{background:var(--ln);color:var(--tx)}
+.qd{margin-top:8px;font-size:13.5px}.qd ul{margin:4px 0 8px;padding-left:18px}.qd audio{width:100%;margin:6px 0}.qd pre{white-space:pre-wrap;font:12.5px/1.45 inherit;color:var(--mu);margin:6px 0 0;max-height:320px;overflow:auto}
+.mk{display:inline-block;min-width:74px;font-size:12px;font-weight:600}.mk.y{color:var(--ac)}.mk.n{color:var(--warn)}.mk.p{color:var(--tx)}
 </style></head><body>
 <header>
 <svg width="38" height="38" viewBox="0 0 72 72" role="img" aria-label="Rhelper"><rect x="1" y="1" width="70" height="70" rx="16" fill="#0B0F14" stroke="#2A3340" stroke-width="2"/><path d="M24 52V20h13a9 9 0 0 1 0 18H24m13 0 11 14" fill="none" stroke="#C6F432" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -190,7 +194,7 @@ function renderPlan(){
 function render(){
  if(!DATA||!DATA.cities)return;
  if(DATA.bx)DATA.bitrix=DATA.bx[per]||DATA.bitrix;
- renderToday();renderCalls();renderLR();renderMgr();renderPlan();
+ renderToday();renderCalls();renderLR();renderQA();renderMgr();renderPlan();
  $("#upd").textContent="Обновлено "+(DATA.built?new Date(DATA.built).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"}):(DATA.bitrix&&DATA.bitrix.updated||DATA.updated));
 }
 function askKey(msg){
@@ -203,11 +207,41 @@ function load(){
  if(!DATA)$("#upd").textContent="Загрузка…";
  fetch(API+"?key="+encodeURIComponent(KEY)+"&p=all").then(function(r){return r.json()}).then(function(d){
   if(d.error){$("#upd").textContent="Нет доступа";askKey("Ключ не подошёл. Введите заново.");return}
-  DATA=d;try{localStorage.setItem("ropdata",JSON.stringify(d))}catch(e){};render();
+  DATA=d;try{localStorage.setItem("ropdata",JSON.stringify(d))}catch(e){};render();loadQA();
  }).catch(function(){
   try{var c=localStorage.getItem("ropdata");if(c&&!DATA){DATA=JSON.parse(c);render()}}catch(e){}
   $("#upd").textContent="Нет сети"+(DATA?". Данные: "+DATA.updated:"");
  }).finally(function(){busy=false;$("#rf").classList.remove("spin")});
+}
+
+/* === Контроль звонков лидорубов (ИИ) === */
+var QA=null,qaT=0,qaOpen={};
+function loadQA(){if(!KEY||Date.now()-qaT<300000)return;qaT=Date.now();fetch(API+"?key="+encodeURIComponent(KEY)+"&p=qa").then(function(r){return r.json()}).then(function(d){if(d&&d.qa){QA=d;renderQA()}}).catch(function(){})}
+function scC(x){return x==null?"mid":x>=8?"":x>=5?"mid":"lo"}
+function renderQA(){
+ var el=$("#lr");if(!el||!QA)return;var old=$("#qa");if(old)old.remove();
+ var all=QA.qa||[];var h="";
+ if(!all.length){h=card("Контроль звонков · ИИ",'<div class="empty">'+(QA.ready?"Первые оценки появятся сегодня после 19:00.":"Скоро: ИИ будет каждый вечер слушать 10 случайных звонков лидорубов.")+'</div>')}
+ else{
+  var day=all[0].day,list=all.filter(function(q){return q.day===day});
+  var by={},wk={};all.forEach(function(q){if(q.score==null)return;(wk[q.who]=wk[q.who]||[]).push(q.score);if(q.day===day)(by[q.who]=by[q.who]||[]).push(q.score)});
+  var avg=function(a){return a&&a.length?Math.round(a.reduce(function(x,y){return x+y},0)/a.length*10)/10:null};
+  var top='<div class="grid" style="margin-bottom:8px">'+Object.keys(wk).map(function(w){var a=avg(by[w]),b=avg(wk[w]);return '<div class="kpi"><b>'+(a==null?"—":String(a).replace(".",","))+'<span style="font-size:13px"> /10</span></b><span>'+esc(w)+' · за 14 дн: '+String(b).replace(".",",")+'</span></div>'}).join("")+'</div>';
+  var rows=list.map(function(q,i){var k=q.day+"|"+q.t+"|"+i,ev=q.ev||{},op=qaOpen[k];
+   var d="";if(op){
+    d='<div class="qd">'+(ev.summary?'<div>'+esc(ev.summary)+'</div>':'')+(q.rec?'<audio controls preload="none" src="'+esc(q.rec)+'"></audio>':'')+
+    (ev.criteria&&ev.criteria.length?'<div style="margin-top:6px">'+ev.criteria.map(function(c){var m=c.mark==="да"?"y":c.mark==="нет"?"n":"p";return '<div style="padding:3px 0"><span class="mk '+m+'">'+esc(c.mark)+'</span> '+esc(c.name)+(c.note?'<div class="sub">'+esc(c.note)+'</div>':'')+'</div>'}).join("")+'</div>':'')+
+    (ev.good&&ev.good.length?'<div style="margin-top:8px"><b>Хорошо</b><ul>'+ev.good.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul></div>':'')+
+    (ev.bad&&ev.bad.length?'<div><b>Улучшить</b><ul>'+ev.bad.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul></div>':'')+
+    (q.crm?'<a href="'+esc(q.crm)+'" target="_blank" rel="noopener" style="color:var(--ac);text-decoration:none;font-weight:600">Открыть в Bitrix ›</a>':'')+
+    (q.tr?'<details style="margin-top:8px"><summary class="sub">Расшифровка'+(ev.operator_voice?' · лидоруб: '+esc(ev.operator_voice):'')+'</summary><pre>'+esc(q.tr)+'</pre></details>':'')+
+    (q.err?'<div class="sub hot">'+esc(q.err)+'</div>':'')+'</div>'}
+   var st=q.score!=null?'<span class="sc '+scC(q.score)+'">'+q.score+'</span>':'<span class="sub">'+esc(q.st||"")+'</span>';
+   return '<div class="qa" data-qa="'+esc(k)+'"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><div style="min-width:0"><b class="num">'+esc(q.t)+'</b> '+esc(q.who)+'<div class="sub">'+Math.floor(q.sec/60)+':'+String(q.sec%60).padStart(2,"0")+(q.res?' · '+esc(q.res):'')+'</div></div><div class="r">'+st+'<span class="chev">'+(op?'⌄':'›')+'</span></div></div>'+d+'</div>'}).join("");
+  h=card("Контроль звонков · ИИ",top+rows,esc(day));
+ }
+ el.insertAdjacentHTML("afterbegin",'<div id="qa">'+h+'</div>');
+ $("#qa").onclick=function(e){if(e.target.closest("audio,a,details,pre"))return;var b=e.target.closest("[data-qa]");if(!b)return;var k=b.dataset.qa;qaOpen[k]=!qaOpen[k];renderQA()};
 }
 function go(t){document.querySelectorAll("section").forEach(function(s){s.classList.toggle("on",s.id===t)});document.querySelectorAll("nav button").forEach(function(b){b.classList.toggle("on",b.dataset.t===t)});scrollTo(0,0)}
 $("#nav").onclick=function(e){var b=e.target.closest("button");if(b)go(b.dataset.t)};
