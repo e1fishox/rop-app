@@ -160,21 +160,24 @@ function renderLR(){
  $("#lr").innerHTML=h+(h.indexOf("· ")<0?card("Лидорубы",'<div class="empty">Нет записей на ближайшие 7 дней</div>'):"");
 }
 function mgrCallsCard(){
- var Q=DATA.mc;if(!Q||Q.error||!Q.p)return card("Звонки менеджеров",'<div class="empty">'+(Q&&Q.error?"Ошибка: "+esc(Q.error):"Данные появятся после обновления")+'</div>');
- var P=[["today","Сегодня"],["yday","Вчера"],["week","7 дней"],["month","Месяц"]],X=DATA.bx||{},cityOf={};
- P.forEach(function(p){var B=X[p[0]];if(B&&B.managers)B.managers.forEach(function(m){cityOf[m.id]=m.city})});
- function g(p,id){return (Q.p[p]&&Q.p[p][id])||{out:0,ok:0,inc:0,incOk:0,wa:0}}
- var ids=Object.keys(Q.names||{}).filter(function(id){return !LRID[id]&&(!cityOf[id]||inC(cityOf[id]))});
- var tel=ids.filter(function(id){var m=g("month",id),w=g("week",id);return m.out+m.inc+w.out+w.inc>0}).sort(function(a,b){return g("month",b).out-g("month",a).out});
- var wa=ids.filter(function(id){return g("month",id).wa+g("week",id).wa>0}).sort(function(a,b){return g("month",b).wa-g("month",a).wa});
- var G='style="grid-template-columns:1.3fr repeat(4,minmax(0,1fr))',hd=function(t,top){return '<div class="fun" '+G+(top?';margin-top:12px':';margin-top:0')+'"><div><span>'+t+'</span></div>'+P.map(function(p){return '<div><span>'+p[1]+'</span></div>'}).join("")+'</div>'};
- var nm=function(id){return '<b style="font-size:14px">'+esc(Q.names[id])+'</b>'+(cityOf[id]?'<div class="sub" style="font-weight:400">'+cn(cityOf[id])+'</div>':'')};
- var h=hd("исходящие")+(tel.map(function(id){return '<div class="fun" '+G+'"><div>'+nm(id)+'</div>'+P.map(function(p){var x=g(p[0],id);return '<div><b>'+f(x.out)+'</b>'+(x.out?'<div class="sub" style="font-weight:400">дозв. '+f(x.ok)+'</div>':'')+(x.inc?'<div class="sub" style="font-weight:400">вх. '+f(x.inc)+'</div>':'')+'</div>'}).join("")+'</div>'}).join("")||'<div class="empty">Никто из менеджеров не звонил через Bitrix</div>');
- h+=hd("чаты WhatsApp",1)+(wa.map(function(id){return '<div class="fun" '+G+'"><div>'+nm(id)+'</div>'+P.map(function(p){return '<div><b>'+f(g(p[0],id).wa)+'</b></div>'}).join("")+'</div>'}).join("")||'<div class="empty">Нет</div>');
- var zero=((X.month&&X.month.managers)||[]).filter(function(m){return !LRID[m.id]&&inC(m.city)&&m.leads>=3&&tel.indexOf(String(m.id))<0}).map(function(m){return esc(m.name)});
- if(zero.length)h+='<div class="sub" style="margin-top:10px">Не звонили через Bitrix ни разу (за 7 дней и месяц), хотя есть лиды: '+zero.join(", ")+'.</div>';
- h+='<div class="sub" style="margin-top:8px">Исходящие — звонки через Bitrix-телефонию; «дозв.» — соединились и длились от '+(Q.min||10)+' сек; «вх.» — входящие. Чаты WhatsApp — диалоги в общей WhatsApp-линии Bitrix (ChatApp), где менеджер ответственный: это переписка, не звонки. <b>Звонки с личного телефона и звонки внутри WhatsApp в Bitrix не попадают</b> — их здесь нет. Менеджеры без единого звонка через Bitrix за неделю и месяц не показаны.</div>';
- return card("Звонки менеджеров",h,Q.updated?esc(Q.updated):"");
+ var X=DATA.bx||{},Q=DATA.mc||{},D=DATA.lrd,P=[["today","Сегодня"],["yday","Вчера"],["week","7 дней"],["month","Месяц"]];
+ var BM=X.month;if(!BM||BM.error||!BM.managers)return card("Менеджеры: звонки и записи",'<div class="empty">Нет данных Bitrix</div>');
+ var ms=BM.managers.filter(function(m){return !LRID[m.id]&&inC(m.city)&&tblMgr(m)}).sort(function(a,b){return a.city===b.city?b.leads-a.leads:(a.city==="alm"?-1:1)});
+ if(!ms.length)return card("Менеджеры: звонки и записи",'<div class="empty">Нет менеджеров</div>');
+ function bm(p,id){var B=X[p];if(!B||B.error||!B.managers)return null;var r=null;B.managers.forEach(function(m){if(m.id===id)r=m});return r||{leads:0,called:0,booked:0}}
+ function mc(p,id){return Q.p&&Q.p[p]?(Q.p[p][id]||{out:0,ok:0,inc:0,wa:0}):null}
+ function dz(p,id){if(!D||D.error||!D.p||!D.p[p]||!D.p[p][id])return null;var x=D.p[p][id],o={leads:0,reached:0};["alm","shy"].forEach(function(c){if(inC(c)&&x[c]){o.leads+=x[c].leads;o.reached+=x[c].reached}});return o}
+ var G='style="grid-template-columns:1.3fr repeat(4,minmax(0,1fr))',hd=function(t,first){return '<div class="fun" '+G+(first?';margin-top:0':';margin-top:12px')+'"><div><span>'+t+'</span></div>'+P.map(function(p){return '<div><span>'+p[1]+'</span></div>'}).join("")+'</div>'};
+ var sub=function(t){return '<div class="sub" style="font-weight:400">'+t+'</div>'};
+ var row=function(cell){return ms.map(function(m){return '<div class="fun" '+G+'"><div><b style="font-size:14px">'+esc((tblMgr(m)||{}).name||String(m.name).split(" ")[0])+'</b>'+(city==="all"?sub(cn(m.city)):'')+'</div>'+P.map(function(p){return '<div><b>'+cell(p[0],m.id)+'</b></div>'}).join("")+'</div>'}).join("")};
+ var h=hd("лидов",1)+row(function(p,id){var b=bm(p,id);return b?f(b.leads):'—'});
+ h+=hd("звонков")+row(function(p,id){var x=mc(p,id);return x?f(x.out)+(x.out?sub('дозв. '+f(x.ok)):''):'—'});
+ h+=hd("записей")+row(function(p,id){var b=bm(p,id);return b?f(b.booked||0):'—'});
+ h+=hd("звонок→запись")+row(function(p,id){var b=bm(p,id),x=mc(p,id);return b&&x&&x.out?pct(b.booked||0,x.out):'—'});
+ h+=hd("лид→дозвон")+row(function(p,id){var o=dz(p,id);return o&&o.leads?pct(o.reached,o.leads)+sub(f(o.reached)+' из '+f(o.leads)):'—'});
+ h+=hd("чаты WhatsApp")+row(function(p,id){var x=mc(p,id);return x?f(x.wa):'—'});
+ h+='<div class="sub" style="margin-top:8px">Лиды — сделки Bitrix, созданные в периоде, где менеджер ответственный. Звонки — исходящие через Bitrix-телефонию; «дозв.» — соединились и длились от '+(Q.min||10)+' сек. Записи — лиды периода, которые сейчас в стадии записи или дальше (Bitrix). Лид→дозвон — лиды периода, до которых менеджер дозвонился через Bitrix. Чаты WhatsApp — диалоги в общей WhatsApp-линии Bitrix, где менеджер ответственный (переписка, не звонки). <b>Звонки с личного телефона и звонки в WhatsApp в Bitrix не попадают</b>, поэтому у тех, кто звонит мимо Bitrix, звонков и дозвона будет ноль или мало.</div>';
+ return card("Менеджеры: звонки и записи",h,X.today&&X.today.updated?esc(X.today.updated):"");
 }
 function renderMgr(){
  var h="",B=DATA.bitrix,M=mgrSum();
