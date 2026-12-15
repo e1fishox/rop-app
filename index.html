@@ -159,10 +159,28 @@ function renderLR(){
   h+=card(cn(c)+" · "+esc(d.label),'<div class="kpi" style="margin-bottom:6px"><b>'+d.booked+' / '+d.total+'</b><span>записано / слотов</span></div>'+lrBy(d.items)+d.items.map(function(i){var ph=i.p?String(i.p).replace(/[^+0-9]/g,""):"";return '<div class="row"><div style="min-width:0"><b class="num">'+esc(i.t)+'</b> '+esc(i.c||"—")+'<div class="sub">'+esc(lrName(i.n))+(i.a?" · приезд: "+esc(i.a):"")+'</div></div><div class="r">'+(ph?'<a href="tel:'+esc(ph)+'" style="color:var(--ac);font-weight:600;text-decoration:none">'+esc(i.p)+'</a>':"")+'</div></div>'}).join(""))})});
  $("#lr").innerHTML=h+(h.indexOf("· ")<0?card("Лидорубы",'<div class="empty">Нет записей на ближайшие 7 дней</div>'):"");
 }
+function mgrCallsCard(){
+ var Q=DATA.mc;if(!Q||Q.error||!Q.p)return card("Звонки менеджеров",'<div class="empty">'+(Q&&Q.error?"Ошибка: "+esc(Q.error):"Данные появятся после обновления")+'</div>');
+ var P=[["today","Сегодня"],["yday","Вчера"],["week","7 дней"],["month","Месяц"]],X=DATA.bx||{},cityOf={};
+ P.forEach(function(p){var B=X[p[0]];if(B&&B.managers)B.managers.forEach(function(m){cityOf[m.id]=m.city})});
+ function g(p,id){return (Q.p[p]&&Q.p[p][id])||{out:0,ok:0,inc:0,incOk:0,wa:0}}
+ var ids=Object.keys(Q.names||{}).filter(function(id){return !LRID[id]&&(!cityOf[id]||inC(cityOf[id]))});
+ var tel=ids.filter(function(id){var m=g("month",id),w=g("week",id);return m.out+m.inc+w.out+w.inc>0}).sort(function(a,b){return g("month",b).out-g("month",a).out});
+ var wa=ids.filter(function(id){return g("month",id).wa+g("week",id).wa>0}).sort(function(a,b){return g("month",b).wa-g("month",a).wa});
+ var G='style="grid-template-columns:1.3fr repeat(4,minmax(0,1fr))',hd=function(t,top){return '<div class="fun" '+G+(top?';margin-top:12px':';margin-top:0')+'"><div><span>'+t+'</span></div>'+P.map(function(p){return '<div><span>'+p[1]+'</span></div>'}).join("")+'</div>'};
+ var nm=function(id){return '<b style="font-size:14px">'+esc(Q.names[id])+'</b>'+(cityOf[id]?'<div class="sub" style="font-weight:400">'+cn(cityOf[id])+'</div>':'')};
+ var h=hd("исходящие")+(tel.map(function(id){return '<div class="fun" '+G+'"><div>'+nm(id)+'</div>'+P.map(function(p){var x=g(p[0],id);return '<div><b>'+f(x.out)+'</b>'+(x.out?'<div class="sub" style="font-weight:400">дозв. '+f(x.ok)+'</div>':'')+(x.inc?'<div class="sub" style="font-weight:400">вх. '+f(x.inc)+'</div>':'')+'</div>'}).join("")+'</div>'}).join("")||'<div class="empty">Никто из менеджеров не звонил через Bitrix</div>');
+ h+=hd("чаты WhatsApp",1)+(wa.map(function(id){return '<div class="fun" '+G+'"><div>'+nm(id)+'</div>'+P.map(function(p){return '<div><b>'+f(g(p[0],id).wa)+'</b></div>'}).join("")+'</div>'}).join("")||'<div class="empty">Нет</div>');
+ var zero=((X.month&&X.month.managers)||[]).filter(function(m){return !LRID[m.id]&&inC(m.city)&&m.leads>=3&&tel.indexOf(String(m.id))<0}).map(function(m){return esc(m.name)});
+ if(zero.length)h+='<div class="sub" style="margin-top:10px">Не звонили через Bitrix ни разу (за 7 дней и месяц), хотя есть лиды: '+zero.join(", ")+'.</div>';
+ h+='<div class="sub" style="margin-top:8px">Исходящие — звонки через Bitrix-телефонию; «дозв.» — соединились и длились от '+(Q.min||10)+' сек; «вх.» — входящие. Чаты WhatsApp — диалоги в общей WhatsApp-линии Bitrix (ChatApp), где менеджер ответственный: это переписка, не звонки. <b>Звонки с личного телефона и звонки внутри WhatsApp в Bitrix не попадают</b> — их здесь нет. Менеджеры без единого звонка через Bitrix за неделю и месяц не показаны.</div>';
+ return card("Звонки менеджеров",h,Q.updated?esc(Q.updated):"");
+}
 function renderMgr(){
  var h="",B=DATA.bitrix,M=mgrSum();
  M.ms.sort(function(a,b){return ((b.dep||0)+b.paid)-((a.dep||0)+a.paid)});
  h+=card("Приход по менеджерам",M.ms.map(function(m){return '<div class="row"><div style="min-width:0"><b>'+esc(m.name)+'</b><div class="sub">'+cn(m.city)+' · '+m.dog+' дог. на '+f(m.sum)+' ₸</div></div><div class="r"><b class="num">'+f((m.dep||0)+m.paid)+' ₸</b><div class="sub">'+(m.dep?'задатки '+f(m.dep)+' · ':'')+'ждём '+f(m.part+m.exp)+' ₸</div></div></div>'}).join("")||'<div class="empty">Нет данных</div>',esc(DATA.month));
+ h+=mgrCallsCard();
  var BM=DATA.bx&&DATA.bx.month;
  if(BM&&!BM.error){
   var ms=BM.managers.filter(function(m){return inC(m.city)&&!LRID[m.id]}).map(function(m){var t=tblMgr(m);return {name:m.name,city:m.city,leads:m.leads,called:m.called,booked:m.booked||0,calls:m.calls,dog:t?t.dog:0}}).filter(function(m){return m.leads>=3||m.dog}).sort(function(a,b){return b.leads-a.leads});
