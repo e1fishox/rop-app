@@ -68,9 +68,12 @@ input{width:100%;padding:12px;border-radius:12px;border:1px solid var(--ln);back
 <nav id="nav"></nav>
 <script>
 var API="https://script.google.com/macros/s/AKfycbzQkDuZFsfc-0crpKIJOAO-P-xEaJ2AXjfUyHqFbs_uubmcNIa6qn5JpfC9m1wkIySf3g/exec";
-/* План прихода на месяц, ₸. null = не задан */
-var PLAN={alm:18000000,shy:5000000};
-try{var sp=JSON.parse(localStorage.getItem("ropplan")||"null");if(sp)PLAN=sp}catch(e){}
+/* План прихода на месяц, ₸. По умолчанию приходит с сервера (cfg.plan), своё значение хранится на телефоне */
+var PLAN={alm:null,shy:null},PLAN_OWN=false;
+try{var sp=JSON.parse(localStorage.getItem("ropplan")||"null");if(sp){PLAN=sp;PLAN_OWN=true}}catch(e){}
+/* Настройки отдела (имена, ID, конверсия) приходят с сервера в DATA.cfg, в коде их нет */
+var LRN={},LRID={},LRNUM={},BXALIAS={},DEF={};
+function applyCfg(c){c=c||{};LRN=c.lrn||{};LRID=c.lrid||{};LRNUM=c.lrnum||{};BXALIAS=c.bxalias||{};DEF=c.def||{};if(!PLAN_OWN&&c.plan)PLAN={alm:c.plan.alm||null,shy:c.plan.shy||null}}
 var DATA=null,city="all",per="today",KEY="",busy=false;
 try{var mm=location.hash.match(/k=([A-Za-z0-9_-]+)/);if(mm){localStorage.setItem("ropkey",mm[1]);history.replaceState(null,"",location.pathname)}KEY=localStorage.getItem("ropkey")||""}catch(e){}
 function $(s){return document.querySelector(s)}
@@ -89,10 +92,6 @@ function card(lab,inner,right){return '<div class="card"><div class="lab">'+lab+
 function bxErr(){var B=DATA&&DATA.bitrix;return !B?"Нет данных Bitrix":B.error?"Ошибка Bitrix: "+esc(B.error):""}
 function dealUrl(id){var p=DATA&&DATA.bitrix&&DATA.bitrix.portal;return p?p+"/crm/deal/details/"+encodeURIComponent(id)+"/":null}
 function mgrSum(){var s={dog:0,sum:0,dep:0,paid:0,part:0,exp:0},ms=[];["alm","shy"].forEach(function(c){if(inC(c))(DATA.cities[c]||[]).forEach(function(m){ms.push(m);s.dog+=m.dog;s.sum+=m.sum;s.dep+=m.dep||0;s.paid+=m.paid;s.part+=m.part;s.exp+=m.exp})});return {s:s,ms:ms}}
-var LRN={"1":"Молдир","2":"Айнур"};
-/* Лидорубы в Bitrix (ID пользователя) */
-var LRID={"9106":"Молдир","9100":"Айнур"};
-var BXALIAS={"Zhansaya Sadyk":"Жансая"};
 function fw(s){return String(s||"").trim().split(/\s+/)[0].toLowerCase()}
 function tblMgr(bm){var n=fw(BXALIAS[bm.name]||bm.name),r=null;((DATA.cities&&DATA.cities[bm.city])||[]).forEach(function(m){if(fw(m.name)===n)r=m});return r}
 function lrName(n){return LRN[String(n)]||("Лидоруб "+n)}
@@ -130,7 +129,6 @@ function renderCalls(){
  h+=card("Лиды без звонка",(nc.map(function(i){var u=dealUrl(i.id),inner='<div style="min-width:0"><b>#'+esc(i.id)+'</b> '+esc(i.mgr)+'<div class="sub">'+cn(i.city)+' · создан '+esc(i.created)+'</div></div><div class="r num'+(i.age>60?' hot':'')+'">'+fm(i.age)+(u?'<span class="chev">›</span>':'')+'</div>';return '<div class="row">'+(u?'<a class="deal" href="'+esc(u)+'" target="_blank" rel="noopener">'+inner+'</a>':inner)+'</div>'}).join("")||'<div class="empty">Нет</div>')+'<div class="sub" style="margin-top:8px">За 2 дня, старше 15 минут. Всего без звонка: '+B.noCallTotal+'. Учитываются звонки из Bitrix (Voximplant). Нажмите на лид, чтобы открыть сделку.</div>',"старше 15 мин");
  $("#calls").innerHTML=h;
 }
-var LRNUM={"9106":"1","9100":"2"};
 function lrRec(p,id,all,part){var L=DATA.lrm;if(!L||L.error||!L.days)return null;var n=LRNUM[id],td=L.today,t=Date.parse(td+"T00:00:00Z"),D=86400000,ks=[];
  function k(x){return new Date(x).toISOString().slice(0,10)}
  if(p==="today")ks=[td];else if(p==="yday")ks=[k(t-D)];else if(p==="week"){for(var i=0;i<7;i++)ks.push(k(t-i*D))}else{var m0=Date.parse(td.slice(0,8)+"01T00:00:00Z");for(var x=m0;x<=t;x+=D)ks.push(k(x))}
@@ -193,10 +191,9 @@ function renderMgr(){
  $("#mgr").innerHTML=h;
 }
 
-/* Средняя конверсия отдела по умолчанию, если данных месяца мало (1–13 декабря 2026, Шымкент — ноябрь) */
-var DEF={alm:{l2b:.158,b2v:.588,v2d:.338,cash:584000},shy:{l2b:.183,b2v:.493,v2d:.338,cash:240000}};
+/* Средняя конверсия по умолчанию (если данных месяца мало) приходит с сервера: DATA.cfg.def */
 function rates(c){
- var d=DEF[c],r={l2b:d.l2b,b2v:d.b2v,v2d:d.v2d,cash:d.cash,live:[]};
+ var d=DEF[c]||{l2b:.15,b2v:.5,v2d:.3,cash:300000},r={l2b:d.l2b,b2v:d.b2v,v2d:d.v2d,cash:d.cash,live:[]};
  var ms=(DATA.cities&&DATA.cities[c])||[],dog=0,cash=0;ms.forEach(function(m){dog+=m.dog;cash+=(m.dep||0)+m.paid+m.part+m.exp});
  if(dog>=10){r.cash=cash/dog;r.live.push("чек")}
  var Z=DATA.zap&&!DATA.zap.error?DATA.zap[c]:null,BM=DATA.bx&&DATA.bx.month&&!DATA.bx.month.error?DATA.bx.month.city[c]:null;
@@ -242,9 +239,9 @@ function load(){
  if(!DATA)$("#upd").textContent="Загрузка…";
  fetch(API+"?key="+encodeURIComponent(KEY)+"&p=all").then(function(r){return r.json()}).then(function(d){
   if(d.error){$("#upd").textContent="Нет доступа";askKey("Ключ не подошёл. Введите заново.");return}
-  DATA=d;try{localStorage.setItem("ropdata",JSON.stringify(d))}catch(e){};render();loadQA();
+  DATA=d;applyCfg(d.cfg);try{localStorage.setItem("ropdata",JSON.stringify(d))}catch(e){};render();loadQA();
  }).catch(function(){
-  try{var c=localStorage.getItem("ropdata");if(c&&!DATA){DATA=JSON.parse(c);render()}}catch(e){}
+  try{var c=localStorage.getItem("ropdata");if(c&&!DATA){DATA=JSON.parse(c);applyCfg(DATA.cfg);render()}}catch(e){}
   $("#upd").textContent="Нет сети"+(DATA?". Данные: "+DATA.updated:"");
  }).finally(function(){busy=false;$("#rf").classList.remove("spin")});
 }
@@ -284,9 +281,9 @@ document.querySelector("main").onclick=function(e){var b=e.target.closest("[data
 $("#city").onclick=function(e){var b=e.target.closest("button");if(!b)return;city=b.dataset.c;document.querySelectorAll("#city button").forEach(function(x){x.classList.toggle("on",x===b)});render()};
 $("#per").onclick=function(e){var b=e.target.closest("button");if(!b||b.dataset.p===per)return;per=b.dataset.p;document.querySelectorAll("#per button").forEach(function(x){x.classList.toggle("on",x===b)});render()};
 $("#rf").onclick=load;
-$("#plan").addEventListener("change",function(e){var i=e.target.closest("[data-plan]");if(!i)return;var v=parseInt(String(i.value).replace(/\D/g,""),10)||0;PLAN[i.dataset.plan]=v||null;try{localStorage.setItem("ropplan",JSON.stringify(PLAN))}catch(x){};render()});
+$("#plan").addEventListener("change",function(e){var i=e.target.closest("[data-plan]");if(!i)return;var v=parseInt(String(i.value).replace(/\D/g,""),10)||0;PLAN[i.dataset.plan]=v||null;PLAN_OWN=true;try{localStorage.setItem("ropplan",JSON.stringify(PLAN))}catch(x){};render()});
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js")}
-try{var c0=localStorage.getItem("ropdata");if(c0){DATA=JSON.parse(c0);if(DATA.bx)render();else DATA=null}}catch(e){DATA=null}
+try{var c0=localStorage.getItem("ropdata");if(c0){DATA=JSON.parse(c0);applyCfg(DATA.cfg);if(DATA.bx)render();else DATA=null}}catch(e){DATA=null}
 go("today");load();
 setInterval(function(){if(!document.hidden)load()},60000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)load()});
